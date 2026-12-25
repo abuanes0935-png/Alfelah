@@ -38,7 +38,7 @@ describe("authenticated API routes", () => {
   beforeAll(async () => {
     db = makeDb(await hashPassword(password));
     app = await buildApp(db);
-    app.get("/protected-test", { preHandler: requirePermission(db, "records:read") }, async () => ({ ok: true }));
+    app.get("/protected-test", { preHandler: requirePermission(db, "records:read") }, async (request) => ({ ok: true, tenantId: request.authContext?.membership.tenantId ?? null, actorId: request.authContext?.session.userId ?? null }));
     await app.ready();
   });
 
@@ -80,7 +80,7 @@ describe("authenticated API routes", () => {
       method: "GET", url: "/protected-test",
       headers: { authorization: `Bearer ${token}`, "x-tenant-id": tenantId }
     });
-    expect(allowed.statusCode).toBe(200);
+    expect(allowed.statusCode).toBe(200);\n    expect(allowed.json()).toEqual({ ok: true, tenantId, actorId: userId });
   });
 
   it("reports ready when the database query succeeds", async () => {
