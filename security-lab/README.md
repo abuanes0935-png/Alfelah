@@ -36,6 +36,7 @@ npm run build
 - Health endpoint and automated baseline tests
 - PostgreSQL identity schema for tenants, users, tenant memberships, sessions, and audit events (`migrations/0001_identity_and_audit.sql`)
 - Scrypt password-hashing and verification primitives with unique salts
+- Deny-by-default role policy helpers with explicit tenant-boundary and record-owner checks (unit-tested; not yet wired into authenticated routes or SQL queries)
 - Cryptographically random opaque session-token generation and SHA-256 token digests
 - Database trigger that rejects updates/deletes to audit events
 
