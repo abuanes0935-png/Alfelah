@@ -32,7 +32,14 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npm audit --audit-level=high
-      - run: npm test
+      - name: Test HTTP security baseline
+        run: npx vitest run tests/app.test.ts
+      - name: Test authentication and tenant routes
+        run: npx vitest run tests/auth.test.ts
+      - name: Test role authorization policy
+        run: npx vitest run tests/authorization.test.ts
+      - name: Test password and session cryptography
+        run: npx vitest run tests/crypto.test.ts tests/sessions.test.ts
       - run: npm run build
       - name: Apply identity schema to disposable PostgreSQL
         env:
