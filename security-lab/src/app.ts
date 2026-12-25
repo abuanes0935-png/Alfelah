@@ -40,7 +40,7 @@ export async function buildApp(db?: SqlExecutor): Promise<FastifyInstance> {
 
   await app.register(rateLimit, {
     global: true,
-    max: config.NODE_ENV === "test" ? 100 : 100,
+    max: config.NODE_ENV === "test" ? 4 : 100,
     timeWindow: "1 minute",
     errorResponseBuilder: () => ({
       statusCode: 429,
