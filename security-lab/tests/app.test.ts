@@ -1,0 +1,43 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import type { FastifyInstance } from "fastify";
+import { buildApp } from "../src/app.js";
+
+describe("security API baseline", () => {
+  let app: FastifyInstance;
+
+  beforeAll(async () => {
+    app = await buildApp();
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  it("serves a health endpoint", async () => {
+    const response = await app.inject({ method: "GET", url: "/health" });
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toMatchObject({ status: "ok" });
+  });
+
+  it("sets common security headers", async () => {
+    const response = await app.inject({ method: "GET", url: "/health" });
+    expect(response.headers["x-content-type-options"]).toBe("nosniff");
+    expect(response.headers["x-frame-options"]).toBe("SAMEORIGIN");
+    expect(response.headers["content-security-policy"]).toContain("default-src 'none'");
+  });
+
+  it("does not reveal internal routes", async () => {
+    const response = await app.inject({ method: "GET", url: "/private-admin-route" });
+    expect(response.statusCode).toBe(404);
+    expect(response.body).toBe(JSON.stringify({ error: "Not Found" }));
+  });
+
+  it("rejects an unapproved browser origin", async () => {
+    const response = await app.inject({
+      method: "GET",
+      url: "/health",
+      headers: { origin: "https://untrusted.example" }
+    });
+    expect(response.headers["access-control-allow-origin"]).toBeUndefined();
+  });
+});
