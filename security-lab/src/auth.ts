@@ -11,6 +11,9 @@ const loginSchema = z.object({
 
 type MembershipRow = MembershipContext & { tenantName: string };
 
+const DUMMY_PASSWORD_HASH =
+  "scrypt$16384$8$1$ABEiM0RVZneImaq7zN3u_w$RgZK2CmHnZnyYG80TZB2d_svUqLJLB-VJpPv25ln-i4ujw1HSDs5_uIWgPBD0hUJkTFXo6j2iVbl1JakGmAimw";
+
 function bearerToken(request: FastifyRequest): string | null {
   const header = request.headers.authorization;
   if (typeof header !== "string") return null;
@@ -97,7 +100,11 @@ export async function registerAuthRoutes(app: FastifyInstance, db?: SqlExecutor)
       [email]
     );
     const user = found.rows[0];
-    if (!user || !(await verifyPassword(parsed.data.password, user.password_hash))) {
+    const passwordValid = await verifyPassword(
+      parsed.data.password,
+      user?.password_hash ?? DUMMY_PASSWORD_HASH
+    );
+    if (!user || !passwordValid) {
       return reply.code(401).send({ error: "Invalid email or password" });
     }
 
