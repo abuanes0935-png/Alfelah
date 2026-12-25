@@ -41,10 +41,12 @@ describe("security API baseline", () => {
     expect(response.statusCode).toBe(200);
     expect(response.headers["access-control-allow-origin"]).toBeUndefined();
   });
+
   it("rate limits repeated requests", async () => {
-    await app.inject({ method: "GET", url: "/health" });
-    const response = await app.inject({ method: "GET", url: "/health" });
-    expect(response.statusCode).toBe(429);
-    expect(response.json()).toMatchObject({ error: "Too many requests" });
+    const first = await app.inject({ method: "GET", url: "/__test/rate-limit" });
+    const second = await app.inject({ method: "GET", url: "/__test/rate-limit" });
+    expect(first.statusCode).toBe(200);
+    expect(second.statusCode).toBe(429);
+    expect(second.json()).toMatchObject({ error: "Too many requests" });
   });
 });
