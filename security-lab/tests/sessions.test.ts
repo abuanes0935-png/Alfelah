@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { issueSession, resolveSession, revokeSession, type SqlExecutor } from "../src/sessions.js";
 
 function fakeDb(rows: unknown[] = []): SqlExecutor & { query: ReturnType<typeof vi.fn> } {
-  return { query: vi.fn(async () => ({ rows })) } as unknown as SqlExecutor & { query: ReturnType<typeof vi.fn> };
+  return { query: vi.fn(async (sql: string) => ({ rows: sql.includes("INSERT INTO user_sessions") ? [{ id: "session-1" }] : rows })) } as unknown as SqlExecutor & { query: ReturnType<typeof vi.fn> };
 }
 
 describe("persistent session lifecycle", () => {
