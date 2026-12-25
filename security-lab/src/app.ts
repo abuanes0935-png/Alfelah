@@ -54,6 +54,17 @@ export async function buildApp(db?: SqlExecutor): Promise<FastifyInstance> {
     service: "al-felah-security-lab"
   }));
 
+  app.get("/ready", async (request, reply) => {
+    if (!db) return reply.code(503).send({ status: "not_ready" });
+    try {
+      await db.query("SELECT 1 AS ok");
+      return reply.send({ status: "ready" });
+    } catch (error) {
+      request.log.error({ err: error }, "Database readiness check failed");
+      return reply.code(503).send({ status: "not_ready" });
+    }
+  });
+
   await registerAuthRoutes(app, db);
 
   app.setNotFoundHandler(async (_request, reply) => {
