@@ -18,7 +18,7 @@ cp .env.example .env
 npm run dev
 ```
 
-Check `http://localhost:3000/health`.
+Check `http://localhost:3000/health` for process liveness and `http://localhost:3000/ready` for database readiness. Readiness returns 503 unless the database is configured and reachable.
 
 ## Validate
 
