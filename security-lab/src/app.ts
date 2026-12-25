@@ -59,11 +59,11 @@ export async function buildApp(): Promise<FastifyInstance> {
 
   app.setErrorHandler((error, request, reply) => {
     request.log.error({ err: error }, "Request failed");
-    const candidate = error as { statusCode?: unknown; code?: unknown };
+    const candidate = error as { statusCode?: unknown; code?: unknown; message?: unknown };
     const candidateStatus = candidate.statusCode;
     const replyStatus = reply.statusCode;
     const isRateLimitError = String(candidate.code ?? "").includes("RATE_LIMIT")
-      || /rate.?limit/i.test(error.message);
+      || /rate.?limit/i.test(String(candidate.message ?? ""));
     const statusCode = isRateLimitError
       ? 429
       : typeof candidateStatus === "number" && candidateStatus >= 400 && candidateStatus < 500
