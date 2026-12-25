@@ -40,7 +40,7 @@ export async function buildApp(db?: SqlExecutor): Promise<FastifyInstance> {
 
   await app.register(rateLimit, {
     global: true,
-    max: config.NODE_ENV === "test" ? 4 : 100,
+    max: 100,
     timeWindow: "1 minute",
     errorResponseBuilder: () => ({
       statusCode: 429,
@@ -49,7 +49,9 @@ export async function buildApp(db?: SqlExecutor): Promise<FastifyInstance> {
     })
   });
 
-  app.get("/health", async () => ({
+  app.get("/health", {
+    config: { rateLimit: { max: config.NODE_ENV === "test" ? 4 : 100, timeWindow: "1 minute" } }
+  }, async () => ({
     status: "ok",
     service: "al-felah-security-lab"
   }));
