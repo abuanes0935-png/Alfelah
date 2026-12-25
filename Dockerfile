@@ -5,3 +5,5 @@ COPY robots.txt /usr/share/nginx/html/robots.txt
 COPY sitemap.xml /usr/share/nginx/html/sitemap.xml
 COPY llms.txt /usr/share/nginx/html/llms.txt
 EXPOSE 80
+
+COPY business-demo.html /usr/share/nginx/html/business-demo.html
