@@ -19,6 +19,12 @@ describe("security API baseline", () => {
     expect(response.json()).toMatchObject({ status: "ok" });
   });
 
+  it("does not report ready when the database is not configured", async () => {
+    const response = await app.inject({ method: "GET", url: "/ready" });
+    expect(response.statusCode).toBe(503);
+    expect(response.json()).toEqual({ status: "not_ready" });
+  });
+
   it("sets common security headers", async () => {
     const response = await app.inject({ method: "GET", url: "/health" });
     expect(response.headers["x-content-type-options"]).toBe("nosniff");
