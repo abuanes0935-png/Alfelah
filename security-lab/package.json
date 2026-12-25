@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "description": "Isolated API security baseline for Al-Felah client application prototypes",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "start": "node dist/server.js",
@@ -23,5 +25,6 @@
     "tsx": "^4.19.3",
     "typescript": "^5.8.2",
     "vitest": "^3.0.8"
-  }
+  },
+  "type": "module"
 }
