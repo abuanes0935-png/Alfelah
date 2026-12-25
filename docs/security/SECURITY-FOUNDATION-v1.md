@@ -3,6 +3,19 @@
 Status: Implementation standard / not a certification.
 Applies to: New client web applications and APIs. Adapt the controls to the client's risk, data, hosting plan, and legal obligations.
 
+## Reference implementation status — 2026-12-26
+
+The isolated `security-lab/` reference API now includes:
+- PostgreSQL-backed login, logout, active-session lookup, and user membership endpoints.
+- One-time initial owner bootstrap with a transaction, PostgreSQL advisory lock, and refusal when a tenant already exists.
+- Scrypt password verification, random bearer sessions with SHA-256 digests stored in PostgreSQL, expiry checks, revocation, and login rate limiting.
+- Reusable Fastify `requirePermission` pre-handler that requires an authenticated session, an explicit `X-Tenant-ID`, active membership, and a role permission. It denies by default.
+- Audit entries for successful login/logout; the append-only database trigger is defined in the migration.
+
+This is an isolated API starter, not the public Studio website and not a deployed client application. No tenant-scoped business CRUD endpoints have been wired yet; each future handler must use the authenticated tenant ID in every SQL query. Invitations, password recovery, MFA, browser-cookie/CSRF flow, production secrets, automated backups, restore drills, monitoring, alert delivery, and incident response remain release gates. The initial owner bootstrap is an operator-run one-time command and its environment variables must be removed immediately afterward.
+
+The CI workflow is the required validation gate for this branch. A green CI run proves only the checks actually executed; it does not certify production readiness. Do not merge or deploy this branch to the public website as a security upgrade.
+
 ## 1. Environment separation
 - Keep development, staging, and production environments separate.
 - Use separate databases and credentials per environment.
