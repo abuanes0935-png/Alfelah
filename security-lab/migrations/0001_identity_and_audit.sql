@@ -63,7 +63,7 @@ CREATE INDEX user_sessions_active_token_idx
 CREATE TABLE audit_events (
   id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   tenant_id UUID REFERENCES tenants(id) ON DELETE RESTRICT,
-  actor_user_id UUID REFERENCES users(id) ON DELETE SET NULL,
+  actor_user_id UUID REFERENCES users(id) ON DELETE RESTRICT,
   event_type VARCHAR(100) NOT NULL,
   target_type VARCHAR(80),
   target_id VARCHAR(160),
