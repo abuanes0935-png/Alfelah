@@ -58,7 +58,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   });
 
   app.setErrorHandler((error, request, reply) => {
-    request.log.error({ err: error }, "Request failed");
+    request.log.error({ err: error instanceof Error ? error : String(error) }, "Request failed");
     const candidate = error as { statusCode?: unknown; code?: unknown; message?: unknown };
     const candidateStatus = candidate.statusCode;
     const replyStatus = reply.statusCode;
