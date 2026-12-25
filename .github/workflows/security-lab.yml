@@ -64,13 +64,13 @@ jobs:
           test "$(psql -h localhost -U postgres -d security_lab_test -Atc "SELECT count(*) FROM pg_trigger WHERE tgname = 'audit_events_append_only' AND NOT tgisinternal")" = "1"
           psql -h localhost -U postgres -d security_lab_test -v ON_ERROR_STOP=1 -c "INSERT INTO tenants(name) VALUES ('CI tenant')"
           psql -h localhost -U postgres -d security_lab_test -v ON_ERROR_STOP=1 -c "INSERT INTO audit_events(event_type) VALUES ('ci.test')"
-          if psql -h localhost -U postgres -d security_lab_test -c "UPDATE audit_events SET event_type = 'tampered' WHERE event_type = 'ci.test'"; then
+          if psql -h localhost -U postgres -d security_lab_test -v ON_ERROR_STOP=1 -c "UPDATE audit_events SET event_type = 'tampered' WHERE event_type = 'ci.test'"; then
             echo "Audit UPDATE unexpectedly succeeded"
             exit 1
           else
             echo "Append-only audit trigger correctly rejected UPDATE"
           fi
-          if psql -h localhost -U postgres -d security_lab_test -c "DELETE FROM audit_events WHERE event_type = 'ci.test'"; then
+          if psql -h localhost -U postgres -d security_lab_test -v ON_ERROR_STOP=1 -c "DELETE FROM audit_events WHERE event_type = 'ci.test'"; then
             echo "Audit DELETE unexpectedly succeeded"
             exit 1
           else
