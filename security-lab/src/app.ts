@@ -13,7 +13,9 @@ export async function buildApp(db?: SqlExecutor): Promise<FastifyInstance> {
     trustProxy: false
   });
 
-  app.decorateRequest("authContext", null);\n\n  await app.register(helmet, {
+  app.decorateRequest("authContext", null);
+
+  await app.register(helmet, {
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'none'"],
