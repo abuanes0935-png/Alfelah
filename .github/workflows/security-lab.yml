@@ -22,5 +22,7 @@ jobs:
         with:
           node-version: 22
       - run: npm install
+      - run: npm audit fix
+      - run: npm audit --audit-level=high
       - run: npm test
       - run: npm run build
