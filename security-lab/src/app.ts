@@ -72,7 +72,8 @@ export async function buildApp(): Promise<FastifyInstance> {
           ? replyStatus
           : 500;
     return reply.code(statusCode).send({
-      error: statusCode === 500 ? "Internal Server Error" : "Request Error"
+      error: statusCode === 500 ? "Internal Server Error" : statusCode === 429 ? "Too many requests" : "Request Error",
+      ...(statusCode === 429 ? { message: "Please try again later." } : {})
     });
   });
 
