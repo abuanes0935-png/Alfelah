@@ -34,8 +34,22 @@ jobs:
       - run: npm audit --audit-level=high
       - name: Test HTTP security baseline
         run: npx vitest run tests/app.test.ts
-      - name: Test authentication and tenant routes
-        run: npx vitest run tests/auth.test.ts
+      - name: Test authentication login
+        run: npx vitest run tests/auth.test.ts -t 'logs in'
+      - name: Test generic invalid-credential response
+        run: npx vitest run tests/auth.test.ts -t 'uses a generic error'
+      - name: Test login payload validation
+        run: npx vitest run tests/auth.test.ts -t 'rejects malformed'
+      - name: Test protected-route authorization
+        run: npx vitest run tests/auth.test.ts -t 'requires authentication'
+      - name: Test database readiness
+        run: npx vitest run tests/auth.test.ts -t 'reports ready'
+      - name: Test session logout
+        run: npx vitest run tests/auth.test.ts -t 'revokes the current'
+      - name: Test authenticated profile
+        run: npx vitest run tests/auth.test.ts -t 'returns the authenticated user'
+      - name: Test cross-tenant isolation
+        run: npx vitest run tests/auth.test.ts -t 'rejects cross-tenant'
       - name: Test role authorization policy
         run: npx vitest run tests/authorization.test.ts
       - name: Test password and session cryptography
