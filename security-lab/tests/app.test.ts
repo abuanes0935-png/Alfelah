@@ -38,6 +38,13 @@ describe("security API baseline", () => {
       url: "/health",
       headers: { origin: "https://untrusted.example" }
     });
+    expect(response.statusCode).toBe(200);
     expect(response.headers["access-control-allow-origin"]).toBeUndefined();
+  });
+  it("rate limits repeated requests", async () => {
+    await app.inject({ method: "GET", url: "/health" });
+    const response = await app.inject({ method: "GET", url: "/health" });
+    expect(response.statusCode).toBe(429);
+    expect(response.json()).toMatchObject({ error: "Too many requests" });
   });
 });
