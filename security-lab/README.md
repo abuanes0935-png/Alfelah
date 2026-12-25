@@ -38,10 +38,11 @@ npm run build
 - Scrypt password-hashing and verification primitives with unique salts
 - Deny-by-default role policy helpers with explicit tenant-boundary and record-owner checks (unit-tested; not yet wired into authenticated routes or SQL queries)
 - Cryptographically random opaque session-token generation and SHA-256 token digests
+- SQL session lifecycle adapter for issuance, active-user resolution, last-seen updates, and revocation; database calls are dependency-injected for testing
 - Database trigger that rejects updates/deletes to audit events
 
 ## Deliberate limitations
 
-The API currently contains cryptographic primitives only: password hashing/verification and opaque session-token generation. They are **not yet wired into registration/login routes, persistent session issuance/revocation, or authenticated request handling**. Role-based authorization and tenant-scoped database queries are also not implemented. The SQL migration is exercised in disposable PostgreSQL CI; its append-only audit trigger is tested there. Automated backups, restore drills, production monitoring, and incident response remain deployment tasks. Do not connect this lab to real customer data or deploy it as a production application.
+The API still has no registration/login routes or authenticated request middleware. Password hashing, persistent session issuance/resolution/revocation, and role/tenant authorization exist as tested primitives/adapters, but they are **not yet wired together into an end-to-end login flow or applied to real application routes and tenant-scoped SQL queries**. The SQL migration is exercised in disposable PostgreSQL CI; its append-only audit trigger is tested there. Automated backups, restore drills, production monitoring, and incident response remain deployment tasks. Do not connect this lab to real customer data or deploy it as a production application.
 
 The default CORS origin is local development only. Set production origins explicitly when a reviewed deployment is prepared. Do not put credentials, API keys, or production secrets in source control.
