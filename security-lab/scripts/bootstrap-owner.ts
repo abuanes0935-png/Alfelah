@@ -11,14 +11,18 @@ if (password.length < 12 || password.length > 1024) {
   throw new Error("BOOTSTRAP_OWNER_PASSWORD must be between 12 and 1024 characters");
 }
 const email = process.env.BOOTSTRAP_OWNER_EMAIL!.trim().toLowerCase();
-if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("BOOTSTRAP_OWNER_EMAIL is invalid");
+const tenantName = process.env.BOOTSTRAP_TENANT_NAME!.trim();
+const ownerName = process.env.BOOTSTRAP_OWNER_NAME!.trim();
+if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) throw new Error("BOOTSTRAP_OWNER_EMAIL is invalid");
+if (!tenantName || tenantName.length > 160) throw new Error("BOOTSTRAP_TENANT_NAME must be 1–160 characters");
+if (!ownerName || ownerName.length > 160) throw new Error("BOOTSTRAP_OWNER_NAME must be 1–160 characters");
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 1, connectionTimeoutMillis: 5000 });
 const client = await pool.connect();
 try {
   await client.query("BEGIN");
   await client.query("SELECT pg_advisory_xact_lock(hashtext('al-felah-initial-owner-bootstrap'))");
-  const existing = await client.query<{ exists: boolean }>("SELECT EXISTS (SELECT 1 FROM tenants) AS has_tenants");
+  const existing = await client.query<{ has_tenants: boolean }>("SELECT EXISTS (SELECT 1 FROM tenants) AS has_tenants");
   if (existing.rows[0]?.has_tenants) throw new Error("Bootstrap refused: a tenant already exists");
   const tenant = await client.query<{ id: string }>(
     "INSERT INTO tenants (name) VALUES ($1) RETURNING id",
