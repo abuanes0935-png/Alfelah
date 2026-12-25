@@ -58,8 +58,10 @@ export async function buildApp(): Promise<FastifyInstance> {
 
   app.setErrorHandler((error, request, reply) => {
     request.log.error({ err: error }, "Request failed");
-    const statusCode = error.statusCode && error.statusCode >= 400 && error.statusCode < 500
-      ? error.statusCode
+    const candidate = error as { statusCode?: unknown };
+    const candidateStatus = candidate.statusCode;
+    const statusCode = typeof candidateStatus === "number" && candidateStatus >= 400 && candidateStatus < 500
+      ? candidateStatus
       : 500;
     return reply.code(statusCode).send({
       error: statusCode === 500 ? "Internal Server Error" : "Request Error"
