@@ -15,9 +15,9 @@ const pool = config.DATABASE_URL ? new Pool({
 }) : undefined;
 
 const db: SqlExecutor | undefined = pool ? {
-  query: async <Row>(text: string, values?: readonly unknown[]) => {
-    const result = await pool.query<Row>(text, values ? [...values] : []);
-    return { rows: result.rows };
+  query: async <Row = Record<string, unknown>>(text: string, values?: readonly unknown[]) => {
+    const result = await pool.query(text, values ? [...values] : []);
+    return { rows: result.rows as Row[] };
   }
 } : undefined;
 
