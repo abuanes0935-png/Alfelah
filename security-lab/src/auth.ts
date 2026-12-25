@@ -1,4 +1,5 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import { appendAuditEvent } from "./audit.js";
 import { z } from "zod";
 import { hasPermission, type MembershipContext, type Permission } from "./authorization.js";
 import { verifyPassword } from "./crypto.js";
@@ -8,6 +9,17 @@ const loginSchema = z.object({
   email: z.string().trim().email().max(254),
   password: z.string().min(1).max(1024)
 }).strict();
+
+export interface AuthenticatedTenantContext {
+  session: ActiveSession;
+  membership: MembershipContext;
+}
+
+declare module "fastify" {
+  interface FastifyRequest {
+    authContext: AuthenticatedTenantContext | null;
+  }
+}
 
 type MembershipRow = MembershipContext & { tenantName: string };
 
@@ -112,10 +124,10 @@ export async function registerAuthRoutes(app: FastifyInstance, db?: SqlExecutor)
     if (memberships.length === 0) return reply.code(403).send({ error: "No active organization membership" });
 
     const session = await issueSession(db, user.id);
-    await db.query(
-      "INSERT INTO audit_events (actor_user_id, event_type) VALUES ($1, 'auth.login')",
-      [user.id]
-    );
+    await appendAuditEvent(db, {
+      actor: { userId: user.id },
+      eventType: "auth.login"
+    });
     return reply.code(200).send({
       accessToken: session.token,
       tokenType: "Bearer",
@@ -158,10 +170,10 @@ export async function registerAuthRoutes(app: FastifyInstance, db?: SqlExecutor)
     const session = await resolveSession(db, token);
     const revoked = await revokeSession(db, token);
     if (session && revoked) {
-      await db.query(
-        "INSERT INTO audit_events (actor_user_id, event_type) VALUES ($1, 'auth.logout')",
-        [session.userId]
-      );
+      await appendAuditEvent(db, {
+        actor: { userId: session.userId },
+        eventType: "auth.logout"
+      });
     }
     return reply.code(204).send();
   });
