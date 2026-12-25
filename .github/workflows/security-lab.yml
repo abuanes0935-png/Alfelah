@@ -44,3 +44,12 @@ jobs:
         run: |
           psql -h localhost -U postgres -d security_lab_test -v ON_ERROR_STOP=1 -f migrations/0001_identity_and_audit.sql
           test "$(psql -h localhost -U postgres -d security_lab_test -Atc "SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_name IN ('tenants','users','tenant_memberships','user_sessions','audit_events')")" = "5"
+          test "$(psql -h localhost -U postgres -d security_lab_test -Atc "SELECT count(*) FROM pg_trigger WHERE tgname = 'audit_events_append_only' AND NOT tgisinternal")" = "1"
+          psql -h localhost -U postgres -d security_lab_test -v ON_ERROR_STOP=1 -c "INSERT INTO tenants(name) VALUES ('CI tenant')"
+          psql -h localhost -U postgres -d security_lab_test -v ON_ERROR_STOP=1 -c "INSERT INTO audit_events(event_type) VALUES ('ci.test')"
+          if psql -h localhost -U postgres -d security_lab_test -c "UPDATE audit_events SET event_type = 'tampered' WHERE event_type = 'ci.test'"; then
+            echo "Audit mutation unexpectedly succeeded"
+            exit 1
+          else
+            echo "Append-only audit trigger correctly rejected UPDATE"
+          fi
