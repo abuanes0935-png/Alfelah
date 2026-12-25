@@ -35,9 +35,12 @@ npm run build
 - Generic error responses that do not expose stack traces
 - Health endpoint and automated baseline tests
 - PostgreSQL identity schema for tenants, users, tenant memberships, sessions, and audit events (`migrations/0001_identity_and_audit.sql`)
+- Scrypt password-hashing and verification primitives with unique salts
+- Cryptographically random opaque session-token generation and SHA-256 token digests
+- Database trigger that rejects updates/deletes to audit events
 
 ## Deliberate limitations
 
-The SQL migration defines the identity and audit tables, but the API does **not** yet implement user registration/login, password hashing and verification, session issuance/revocation, role-based authorization, tenant-scoped database queries, enforced append-only audit writes, backups, or monitoring. The migration has not yet been applied or integration-tested against PostgreSQL. Do not connect it to real customer data or deploy it as a production application. Those controls require a separately reviewed implementation and tests before use.
+The API currently contains cryptographic primitives only: password hashing/verification and opaque session-token generation. They are **not yet wired into registration/login routes, persistent session issuance/revocation, or authenticated request handling**. Role-based authorization and tenant-scoped database queries are also not implemented. The SQL migration is exercised in disposable PostgreSQL CI; its append-only audit trigger is tested there. Automated backups, restore drills, production monitoring, and incident response remain deployment tasks. Do not connect this lab to real customer data or deploy it as a production application.
 
 The default CORS origin is local development only. Set production origins explicitly when a reviewed deployment is prepared. Do not put credentials, API keys, or production secrets in source control.
