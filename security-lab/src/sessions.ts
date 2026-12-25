@@ -29,7 +29,7 @@ export async function issueSession(
   }
   const token = createSessionToken();
   const expiresAt = new Date(Date.now() + lifetimeMs);
-  await db.query(
+  const result = await db.query(
     `INSERT INTO user_sessions (user_id, token_hash, expires_at)
      SELECT id, $2, $3 FROM users WHERE id = $1 AND status = 'active'
      RETURNING id`,
