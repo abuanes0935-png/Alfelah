@@ -49,6 +49,13 @@ describe("authenticated API routes", () => {
       method: "POST", url: "/auth/login",
       payload: { email: "OWNER@example.test", password }
     });
+    const safeBody = response.json();
+    if (safeBody && typeof safeBody === "object") delete safeBody.accessToken;
+    console.error("AUTH_LOGIN_DIAGNOSTIC", JSON.stringify({
+      status: response.statusCode,
+      body: safeBody,
+      cacheControl: response.headers["cache-control"]
+    }));
     expect(response.statusCode).toBe(200);
     expect(response.json()).toMatchObject({
       tokenType: "Bearer",
