@@ -22,7 +22,7 @@ function makeDb(passwordHash: string, options: { validSession?: boolean; members
       if (options.validSession === false) return { rows: [] };
       return { rows: [{ session_id: "session-1", user_id: userId, email_normalized: "owner@example.test", display_name: "Owner", expires_at: new Date(Date.now() + 60_000) }] };
     }
-    if (sql.includes("INSERT INTO user_sessions")) return { rows: [] };
+    if (sql.includes("INSERT INTO user_sessions")) return { rows: [{ id: "session-1" }] };
     if (sql.includes("RETURNING id") && sql.includes("UPDATE user_sessions")) return { rows: [{ id: "session-1" }] };
     return { rows: [] };
   });
