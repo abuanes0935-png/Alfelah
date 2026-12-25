@@ -1,10 +1,6 @@
 name: Security Lab Checks
 
 on:
-  push:
-    paths:
-      - "security-lab/**"
-      - ".github/workflows/security-lab.yml"
   pull_request:
     paths:
       - "security-lab/**"
