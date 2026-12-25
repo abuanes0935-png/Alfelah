@@ -31,9 +31,11 @@ export async function issueSession(
   const expiresAt = new Date(Date.now() + lifetimeMs);
   await db.query(
     `INSERT INTO user_sessions (user_id, token_hash, expires_at)
-     SELECT id, $2, $3 FROM users WHERE id = $1 AND status = 'active'`,
+     SELECT id, $2, $3 FROM users WHERE id = $1 AND status = 'active'
+     RETURNING id`,
     [userId, hashSessionToken(token), expiresAt]
   );
+  if (result.rows.length !== 1) throw new Error("Cannot issue a session for an inactive or missing user");
   return { token, expiresAt };
 }
 
