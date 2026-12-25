@@ -16,6 +16,7 @@ function makeDb(passwordHash: string, options: { validSession?: boolean; members
     }
     if (sql.includes("FROM tenant_memberships m") && sql.includes("JOIN tenants t")) {
       if (options.membership === false) return { rows: [] };
+      if (sql.includes("AND m.tenant_id = $2") && values?.[1] !== tenantId) return { rows: [] };
       return { rows: [{ user_id: userId, tenant_id: tenantId, role: "owner", status: "active", tenant_name: "Test Center", userId, tenantId, tenantName: "Test Center" }] };
     }
     if (sql.includes("FROM user_sessions s")) {
