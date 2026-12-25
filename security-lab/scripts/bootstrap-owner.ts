@@ -18,15 +18,15 @@ const client = await pool.connect();
 try {
   await client.query("BEGIN");
   await client.query("SELECT pg_advisory_xact_lock(hashtext('al-felah-initial-owner-bootstrap'))");
-  const existing = await client.query<{ exists: boolean }>("SELECT EXISTS (SELECT 1 FROM tenants) AS exists");
-  if (existing.rows[0]?.exists) throw new Error("Bootstrap refused: a tenant already exists");
+  const existing = await client.query<{ exists: boolean }>("SELECT EXISTS (SELECT 1 FROM tenants) AS has_tenants");
+  if (existing.rows[0]?.has_tenants) throw new Error("Bootstrap refused: a tenant already exists");
   const tenant = await client.query<{ id: string }>(
     "INSERT INTO tenants (name) VALUES ($1) RETURNING id",
-    [process.env.BOOTSTRAP_TENANT_NAME!.trim()]
+    [tenantName]
   );
   const user = await client.query<{ id: string }>(
     "INSERT INTO users (email_normalized, display_name, password_hash) VALUES ($1, $2, $3) RETURNING id",
-    [email, process.env.BOOTSTRAP_OWNER_NAME!.trim(), await hashPassword(password)]
+    [email, ownerName, await hashPassword(password)]
   );
   await client.query(
     "INSERT INTO tenant_memberships (tenant_id, user_id, role) VALUES ($1, $2, 'owner')",
