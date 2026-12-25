@@ -43,7 +43,7 @@ describe("security API baseline", () => {
   });
 
   it("rate limits repeated requests", async () => {
-    const first = await app.inject({ method: "GET", url: "/__test/rate-limit" });
+    const first = await app.inject({ method: "GET", url: "/health" });
     const second = await app.inject({ method: "GET", url: "/__test/rate-limit" });
     expect(first.statusCode).toBe(200);
     expect(second.statusCode).toBe(429);
