@@ -34,9 +34,10 @@ npm run build
 - Per-IP request rate limiting
 - Generic error responses that do not expose stack traces
 - Health endpoint and automated baseline tests
+- PostgreSQL identity schema for tenants, users, tenant memberships, sessions, and audit events (`migrations/0001_identity_and_audit.sql`)
 
 ## Deliberate limitations
 
-This starter does **not** yet implement user accounts, password storage, sessions, role-based access control, database access, tenant isolation, audit logging, backups, or monitoring. Do not connect it to real customer data or deploy it as a production application. Those controls require a separately reviewed implementation and tests before use.
+The SQL migration defines the identity and audit tables, but the API does **not** yet implement user registration/login, password hashing and verification, session issuance/revocation, role-based authorization, tenant-scoped database queries, enforced append-only audit writes, backups, or monitoring. The migration has not yet been applied or integration-tested against PostgreSQL. Do not connect it to real customer data or deploy it as a production application. Those controls require a separately reviewed implementation and tests before use.
 
 The default CORS origin is local development only. Set production origins explicitly when a reviewed deployment is prepared. Do not put credentials, API keys, or production secrets in source control.
