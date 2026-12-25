@@ -83,6 +83,20 @@ describe("authenticated API routes", () => {
     expect(allowed.statusCode).toBe(200);
   });
 
+  it("reports ready when the database query succeeds", async () => {
+    const response = await app.inject({ method: "GET", url: "/ready" });
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual({ status: "ready" });
+  });
+
+  it("revokes the current bearer session on logout", async () => {
+    const response = await app.inject({
+      method: "POST", url: "/auth/logout",
+      headers: { authorization: `Bearer ${token}` }
+    });
+    expect(response.statusCode).toBe(204);
+  });
+
   it("returns the authenticated user's memberships", async () => {
     const response = await app.inject({
       method: "GET", url: "/auth/me",
