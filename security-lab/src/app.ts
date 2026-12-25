@@ -8,8 +8,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   const app = Fastify({
     logger: config.NODE_ENV !== "test",
     bodyLimit: 1_048_576,
-    trustProxy: false,
-    disableRequestLogging: config.NODE_ENV === "test"
+    trustProxy: false
   });
 
   await app.register(helmet, {
@@ -31,7 +30,7 @@ export async function buildApp(): Promise<FastifyInstance> {
         callback(null, true);
         return;
       }
-      callback(new Error("Origin not allowed"), false);
+      callback(null, false);
     },
     credentials: false,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
@@ -39,7 +38,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   });
 
   await app.register(rateLimit, {
-    max: config.NODE_ENV === "test" ? 3 : 100,
+    max: config.NODE_ENV === "test" ? 5 : 100,
     timeWindow: "1 minute",
     errorResponseBuilder: () => ({
       error: "Too many requests",
