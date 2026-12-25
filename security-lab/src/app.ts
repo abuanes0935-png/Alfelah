@@ -42,6 +42,7 @@ export async function buildApp(): Promise<FastifyInstance> {
     max: config.NODE_ENV === "test" ? 4 : 100,
     timeWindow: "1 minute",
     errorResponseBuilder: () => ({
+      statusCode: 429,
       error: "Too many requests",
       message: "Please try again later."
     })
