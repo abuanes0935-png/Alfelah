@@ -1,4 +1,7 @@
 FROM nginx:alpine
 COPY index.html /usr/share/nginx/html/index.html
 COPY favicon.svg /usr/share/nginx/html/favicon.svg
+COPY robots.txt /usr/share/nginx/html/robots.txt
+COPY sitemap.xml /usr/share/nginx/html/sitemap.xml
+COPY llms.txt /usr/share/nginx/html/llms.txt
 EXPOSE 80
