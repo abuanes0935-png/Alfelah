@@ -1,0 +1,70 @@
+import Fastify, { type FastifyInstance } from "fastify";
+import cors from "@fastify/cors";
+import helmet from "@fastify/helmet";
+import rateLimit from "@fastify/rate-limit";
+import { config } from "./config.js";
+
+export async function buildApp(): Promise<FastifyInstance> {
+  const app = Fastify({
+    logger: config.NODE_ENV !== "test",
+    bodyLimit: 1_048_576,
+    trustProxy: false,
+    disableRequestLogging: config.NODE_ENV === "test"
+  });
+
+  await app.register(helmet, {
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'none'"],
+        frameAncestors: ["'none'"],
+        baseUri: ["'none'"],
+        formAction: ["'self'"]
+      }
+    },
+    crossOriginResourcePolicy: { policy: "same-origin" }
+  });
+
+  await app.register(cors, {
+    origin(origin, callback) {
+      // Requests without Origin are non-browser clients; browser origins must be allowlisted.
+      if (!origin || config.corsOrigins.includes(origin)) {
+        callback(null, true);
+        return;
+      }
+      callback(new Error("Origin not allowed"), false);
+    },
+    credentials: false,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
+    allowedHeaders: ["Content-Type", "Authorization"]
+  });
+
+  await app.register(rateLimit, {
+    max: config.NODE_ENV === "test" ? 3 : 100,
+    timeWindow: "1 minute",
+    errorResponseBuilder: () => ({
+      error: "Too many requests",
+      message: "Please try again later."
+    })
+  });
+
+  app.get("/health", async () => ({
+    status: "ok",
+    service: "al-felah-security-lab"
+  }));
+
+  app.setNotFoundHandler(async (_request, reply) => {
+    return reply.code(404).send({ error: "Not Found" });
+  });
+
+  app.setErrorHandler((error, request, reply) => {
+    request.log.error({ err: error }, "Request failed");
+    const statusCode = error.statusCode && error.statusCode >= 400 && error.statusCode < 500
+      ? error.statusCode
+      : 500;
+    return reply.code(statusCode).send({
+      error: statusCode === 500 ? "Internal Server Error" : "Request Error"
+    });
+  });
+
+  return app;
+}
