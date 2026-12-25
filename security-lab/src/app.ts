@@ -38,6 +38,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   });
 
   await app.register(rateLimit, {
+    global: true,
     max: config.NODE_ENV === "test" ? 5 : 100,
     timeWindow: "1 minute",
     errorResponseBuilder: () => ({
@@ -50,6 +51,13 @@ export async function buildApp(): Promise<FastifyInstance> {
     status: "ok",
     service: "al-felah-security-lab"
   }));
+
+  // Isolated route to verify route-level throttling in automated tests only.
+  if (config.NODE_ENV === "test") {
+    app.get("/__test/rate-limit", {
+      config: { rateLimit: { max: 1, timeWindow: "1 minute" } }
+    }, async () => ({ status: "ok" }));
+  }
 
   app.setNotFoundHandler(async (_request, reply) => {
     return reply.code(404).send({ error: "Not Found" });
