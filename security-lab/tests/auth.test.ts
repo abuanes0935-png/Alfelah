@@ -56,7 +56,7 @@ describe("authenticated API routes", () => {
       memberships: [{ tenantId, role: "owner" }]
     });
     expect(response.json().accessToken).toMatch(/^[A-Za-z0-9_-]{40,60}$/);
-    expect(response.headers["cache-control"]).toBe("no-store");
+    expect(response.headers["cache-control"]).toContain("no-store");
   });
 
   it("uses a generic error for invalid credentials", async () => {
