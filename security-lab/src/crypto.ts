@@ -4,21 +4,33 @@ import {
   scrypt as scryptCallback,
   timingSafeEqual
 } from "node:crypto";
-import { promisify } from "node:util";
 
-const scrypt = promisify(scryptCallback);
 const KEY_LENGTH = 64;
 const COST = 16_384;
 const BLOCK_SIZE = 8;
 const PARALLELIZATION = 1;
 
 async function deriveKey(password: string, salt: Buffer): Promise<Buffer> {
-  return await scrypt(password, salt, KEY_LENGTH, {
-    N: COST,
-    r: BLOCK_SIZE,
-    p: PARALLELIZATION,
-    maxmem: 64 * 1024 * 1024
-  }) as Buffer;
+  return new Promise<Buffer>((resolve, reject) => {
+    scryptCallback(
+      password,
+      salt,
+      KEY_LENGTH,
+      {
+        N: COST,
+        r: BLOCK_SIZE,
+        p: PARALLELIZATION,
+        maxmem: 64 * 1024 * 1024
+      },
+      (error, derivedKey) => {
+        if (error) {
+          reject(error);
+          return;
+        }
+        resolve(Buffer.from(derivedKey));
+      }
+    );
+  });
 }
 
 /** Hash a password with a unique random salt. Never store or log the raw password. */
