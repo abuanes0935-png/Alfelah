@@ -46,7 +46,8 @@ export function canAccessRecord(
   record: { tenantId: string; ownerUserId?: string | null },
   permission: Permission
 ): boolean {
-  if (!membership || !hasPermission(membership, permission)) return false;
+  if (!membership) return false;
+  if (!hasPermission(membership, permission)) return false;
   if (membership.tenantId !== record.tenantId) return false;
   if (permission.startsWith("own-records:")) {
     return record.ownerUserId === membership.userId;
