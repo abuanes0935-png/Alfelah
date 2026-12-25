@@ -1,3 +1,4 @@
+import "dotenv/config";
 import { Pool } from "pg";
 import { hashPassword } from "../src/crypto.js";
 
