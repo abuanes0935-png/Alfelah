@@ -13,6 +13,12 @@ on:
     paths:
       - "security-lab/**"
       - ".github/workflows/security-lab.yml"
+  push:
+    branches:
+      - "studio-website-launch"
+    paths:
+      - "security-lab/**"
+      - ".github/workflows/security-lab.yml"
 
 jobs:
   verify:
