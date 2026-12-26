@@ -60,6 +60,10 @@ jobs:
         run: npx vitest run tests/auth.test.ts -t 'rejects cross-tenant'
       - name: Test role authorization policy
         run: npx vitest run tests/authorization.test.ts
+      - name: Test append-only audit helper
+        run: npx vitest run tests/audit.test.ts
+      - name: Test tenant-scoped repository helper
+        run: npx vitest run tests/tenant-repository.test.ts
       - name: Test password and session cryptography
         run: npx vitest run tests/crypto.test.ts tests/sessions.test.ts
       - run: npm run build
