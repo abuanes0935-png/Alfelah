@@ -16,7 +16,7 @@ const schema = z.object({
 const parsed = schema.safeParse(process.env);
 
 if (!parsed.success) {
-  throw new Error(\`Invalid environment configuration: \${parsed.error.issues.map((issue) => issue.path.join(".")).join(", ")}\`);
+  throw new Error(`Invalid environment configuration: ${parsed.error.issues.map((issue) => issue.path.join(".")).join(", ")}`);
 }
 
 if (parsed.data.NODE_ENV === "production" &&
