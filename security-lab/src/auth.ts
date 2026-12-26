@@ -1,15 +1,8 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { createRemoteJWKSet, jwtVerify, type JWTPayload } from "jose";
-import { appendAuditEvent } from "./audit.js";
-import { z } from "zod";
 import { hasPermission, type MembershipContext, type Permission } from "./authorization.js";
 import type { ActiveSession, SqlExecutor } from "./sessions.js";
 import { config } from "./config.js";
-
-const loginSchema = z.object({
-  email: z.string().trim().email().max(254),
-  password: z.string().min(1).max(1024)
-}).strict();
 
 export interface AuthenticatedTenantContext {
   session: ActiveSession;
@@ -65,11 +58,11 @@ async function membershipsFor(db: SqlExecutor, userId: string): Promise<Membersh
     user_id: string; tenant_id: string; role: MembershipContext["role"];
     status: MembershipContext["status"]; tenant_name: string;
   }>(
-    \`SELECT m.user_id, m.tenant_id, m.role, m.status, t.name AS tenant_name
+    `SELECT m.user_id, m.tenant_id, m.role, m.status, t.name AS tenant_name
        FROM public.tenant_memberships m
        JOIN public.tenants t ON t.id = m.tenant_id
       WHERE m.user_id = $1 AND m.status = 'active' AND t.status = 'active'
-      ORDER BY t.name ASC\`,
+      ORDER BY t.name ASC`,
     [userId]
   );
   return result.rows.map((row) => ({
@@ -83,12 +76,12 @@ async function membershipForTenant(
 ): Promise<MembershipContext | null> {
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(tenantId)) return null;
   const result = await db.query<MembershipContext>(
-    \`SELECT m.user_id AS "userId", m.tenant_id AS "tenantId", m.role, m.status
+    `SELECT m.user_id AS "userId", m.tenant_id AS "tenantId", m.role, m.status
        FROM public.tenant_memberships m
        JOIN public.tenants t ON t.id = m.tenant_id
       WHERE m.user_id = $1 AND m.tenant_id = $2
         AND m.status = 'active' AND t.status = 'active'
-      LIMIT 1\`,
+      LIMIT 1`,
     [userId, tenantId]
   );
   return result.rows[0] ?? null;
@@ -98,7 +91,7 @@ async function syncNeonUser(db: SqlExecutor, neonUserId: string): Promise<Active
   const result = await db.query<{
     id: string; email_normalized: string; display_name: string;
   }>(
-    \`INSERT INTO public.users (id, email_normalized, display_name)
+    `INSERT INTO public.users (id, email_normalized, display_name)
      SELECT id, lower(email), name
        FROM neon_auth."user"
       WHERE id = $1 AND "emailVerified" IS TRUE AND banned IS NOT TRUE
@@ -107,7 +100,7 @@ async function syncNeonUser(db: SqlExecutor, neonUserId: string): Promise<Active
            display_name = EXCLUDED.display_name,
            updated_at = now()
        WHERE public.users.status = 'active'
-     RETURNING id, email_normalized, display_name\`,
+     RETURNING id, email_normalized, display_name`,
     [neonUserId]
   );
   const user = result.rows[0];
@@ -118,7 +111,7 @@ async function syncNeonUser(db: SqlExecutor, neonUserId: string): Promise<Active
   if (allowedEmail && user.email_normalized === allowedEmail) {
     const tenantName = config.INITIAL_TENANT_NAME;
     const created = await db.query<{ tenant_id: string }>(
-      \`WITH bootstrap_lock AS (
+      `WITH bootstrap_lock AS (
          SELECT pg_advisory_xact_lock(hashtext('al-felah-digital-studio-first-owner'))
        ),
        first_tenant AS (
@@ -136,7 +129,7 @@ async function syncNeonUser(db: SqlExecutor, neonUserId: string): Promise<Active
        )
        INSERT INTO public.audit_events (tenant_id, actor_user_id, event_type)
        SELECT tenant_id, $1, 'tenant.initial_owner_created' FROM first_membership
-       RETURNING tenant_id\`,
+       RETURNING tenant_id`,
       [user.id, tenantName, user.email_normalized, allowedEmail]
     );
     if (created.rows.length) {
@@ -160,7 +153,9 @@ async function currentSession(
   if (!token) return null;
   const payload = await verifyToken(token);
   if (!payload || typeof payload.sub !== "string") return null;
-  return syncNeonUser(db, payload.sub);
+  const session = await syncNeonUser(db, payload.sub);
+  if (session && typeof payload.exp === "number") session.expiresAt = new Date(payload.exp * 1000);
+  return session;
 }
 
 /** Fastify preHandler for tenant-scoped routes; deny by default. */
