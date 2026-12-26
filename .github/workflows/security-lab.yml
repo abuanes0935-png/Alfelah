@@ -1,0 +1,86 @@
+name: Security Lab Checks
+
+concurrency:
+  group: security-lab-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  issues: write
+
+on:
+  pull_request:
+    paths:
+      - "security-lab/**"
+      - ".github/workflows/security-lab.yml"
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: security_lab_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d security_lab_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    defaults:
+      run:
+        working-directory: security-lab
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm audit --audit-level=high
+      - name: Test HTTP security baseline
+        run: npx vitest run tests/app.test.ts
+      - name: Test authentication login
+        run: npx vitest run tests/auth.test.ts -t 'logs in'
+      - name: Test generic invalid-credential response
+        run: npx vitest run tests/auth.test.ts -t 'uses a generic error'
+      - name: Test login payload validation
+        run: npx vitest run tests/auth.test.ts -t 'rejects malformed'
+      - name: Test protected-route authorization
+        run: npx vitest run tests/auth.test.ts -t 'requires authentication'
+      - name: Test database readiness
+        run: npx vitest run tests/auth.test.ts -t 'reports ready'
+      - name: Test session logout
+        run: npx vitest run tests/auth.test.ts -t 'revokes the current'
+      - name: Test authenticated profile
+        run: npx vitest run tests/auth.test.ts -t 'returns the authenticated user'
+      - name: Test cross-tenant isolation
+        run: npx vitest run tests/auth.test.ts -t 'rejects cross-tenant'
+      - name: Test role authorization policy
+        run: npx vitest run tests/authorization.test.ts
+      - name: Test password and session cryptography
+        run: npx vitest run tests/crypto.test.ts tests/sessions.test.ts
+      - run: npm run build
+      - name: Apply identity schema to disposable PostgreSQL
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d security_lab_test -v ON_ERROR_STOP=1 -f migrations/0001_identity_and_audit.sql
+          test "$(psql -h localhost -U postgres -d security_lab_test -Atc "SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_name IN ('tenants','users','tenant_memberships','user_sessions','audit_events')")" = "5"
+          test "$(psql -h localhost -U postgres -d security_lab_test -Atc "SELECT count(*) FROM pg_trigger WHERE tgname = 'audit_events_append_only' AND NOT tgisinternal")" = "1"
+          psql -h localhost -U postgres -d security_lab_test -v ON_ERROR_STOP=1 -c "INSERT INTO tenants(name) VALUES ('CI tenant')"
+          psql -h localhost -U postgres -d security_lab_test -v ON_ERROR_STOP=1 -c "INSERT INTO audit_events(event_type) VALUES ('ci.test')"
+          if psql -h localhost -U postgres -d security_lab_test -v ON_ERROR_STOP=1 -c "UPDATE audit_events SET event_type = 'tampered' WHERE event_type = 'ci.test'"; then
+            echo "Audit UPDATE unexpectedly succeeded"
+            exit 1
+          else
+            echo "Append-only audit trigger correctly rejected UPDATE"
+          fi
+          if psql -h localhost -U postgres -d security_lab_test -v ON_ERROR_STOP=1 -c "DELETE FROM audit_events WHERE event_type = 'ci.test'"; then
+            echo "Audit DELETE unexpectedly succeeded"
+            exit 1
+          else
+            echo "Append-only audit trigger correctly rejected DELETE"
+          fi
