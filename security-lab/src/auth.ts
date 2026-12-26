@@ -24,7 +24,7 @@ declare module "fastify" {
 type MembershipRow = MembershipContext & { tenantName: string };
 
 const DUMMY_PASSWORD_HASH =
-  "scrypt$16384$8$1$ABEiM0RVZneImaq7zN3u_w$RgZK2CmHnZnyYG80TZB2d_svUqLJLB-VJpPv25ln-i4ujw1HSDs5_uIWgPBD0hUJkTFXo6j2iVbl1JakGmAimw";
+  "scrypt$16384$8$1$ABEiM0RVZneImaq7zN3u_w$RgZK2CmHnZnyYG80TZB2d_svUqLJLB-VJpPv25ln-i4ujw1HSDs5_uIWGgPBD0hUJkTFXo6j2iVbl1JakGmAimw";
 
 function bearerToken(request: FastifyRequest): string | null {
   const header = request.headers.authorization;
@@ -75,6 +75,7 @@ async function membershipForTenant(
 /** Fastify preHandler for tenant-scoped routes; deny by default. */
 export function requirePermission(db: SqlExecutor, permission: Permission) {
   return async (request: FastifyRequest, reply: FastifyReply): Promise<void> => {
+    request.authContext = null;
     const session = await currentSession(db, request);
     if (!session) {
       await reply.code(401).send({ error: "Unauthorized" });
@@ -88,7 +89,9 @@ export function requirePermission(db: SqlExecutor, permission: Permission) {
     const membership = await membershipForTenant(db, session.userId, tenantId);
     if (!membership || !hasPermission(membership, permission)) {
       await reply.code(403).send({ error: "Forbidden" });
+      return;
     }
+    request.authContext = { session, membership };
   };
 }
 
