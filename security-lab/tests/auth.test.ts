@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import type { FastifyInstance } from "fastify";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { buildApp } from "../src/app.js";
 import { requirePermission } from "../src/auth.js";
 import { hashPassword } from "../src/crypto.js";
@@ -113,5 +113,29 @@ describe("authenticated API routes", () => {
       headers: { authorization: `Bearer ${token}`, "x-tenant-id": "33333333-3333-4333-8333-333333333333" }
     });
     expect(response.statusCode).toBe(403);
+  });
+  
+  it("clears tenant context when authentication is denied", async () => {
+    const deniedDb = makeDb(await hashPassword(password), { validSession: false });
+    const request = { headers: {} } as unknown as FastifyRequest;
+    request.authContext = {
+      session: {
+        sessionId: "stale-session",
+        userId,
+        email: "owner@example.test",
+        displayName: "Owner",
+        expiresAt: new Date(Date.now() + 60_000)
+      },
+      membership: { userId, tenantId, role: "owner", status: "active" }
+    };
+    const reply = {
+      code: vi.fn().mockReturnThis(),
+      send: vi.fn().mockReturnThis()
+    } as unknown as FastifyReply;
+
+    await requirePermission(deniedDb, "records:read")(request, reply);
+
+    expect(reply.code).toHaveBeenCalledWith(401);
+    expect(request.authContext).toBeNull();
   });
 });
