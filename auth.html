@@ -27,13 +27,14 @@ label{display:block;font-size:12px;font-weight:750;color:#42594c;margin:13px 0 6
     </form>
     <div class="message" id="message" role="status" aria-live="polite"></div>
   </div>
-  <div id="sessionArea" class="hidden"><div class="session"><strong>You are signed in.</strong><p id="userEmail" style="margin:7px 0 0"></p></div><button class="primary" id="signOut" type="button">Sign out</button></div>
-  <p class="note">Email verification is required for new accounts. Use an email address you can access. This page provides authentication; access to private business records and staff permissions must be enforced separately by the application backend.</p>
+  <div id="sessionArea" class="hidden"><div class="session"><strong>You are signed in.</strong><p id="userEmail" style="margin:7px 0 0"></p><p id="backendStatus" style="margin:9px 0 0"></p></div><button class="primary" id="signOut" type="button">Sign out</button></div>
+  <p class="note">Email verification is required for new accounts. Use an email address you can access. Sign-in is handled by Neon Auth. The Studio API verifies Neon-issued JWTs and checks tenant membership and role permissions before private data access.</p>
   <a class="back" href="/">← Back to Al-Felah Digital Studio</a>
 </main>
 <script type="module">
 import { createAuthClient } from "https://esm.sh/@neon/auth@0.9.0?bundle";
 const auth = createAuthClient("https://ep-damp-union-bhk606ig.neonauth.c-10.eu-central-1.aws.neon.tech/neondb/auth");
+const API_BASE_URL = "https://al-felah-security-api-production.up.railway.app";
 const $ = id => document.getElementById(id);
 let mode = "login";
 let awaitingVerification = false;
@@ -55,7 +56,7 @@ $("authForm").addEventListener("submit",async e=>{
     if(awaitingVerification){
       await auth.emailOtp.verifyEmail({email,otp:$("otp").value.trim()});
       say("Email verified. Checking your account…");
-      const result=await auth.getSession();if(result?.data?.session){showSession(result.data.user);return}
+      const result=await auth.getSession();if(result?.data?.session){await showSession(result.data.user);return}
       awaitingVerification=false;setMode("login");say("Email verified. Please sign in.");
     }else if(mode==="signup"){
       await auth.signUp.email({name:$("name").value.trim(),email,password});
@@ -65,13 +66,32 @@ $("authForm").addEventListener("submit",async e=>{
       say("Account created. A verification code has been sent to your email.");
     }else{
       await auth.signIn.email({email,password});
-      const result=await auth.getSession();if(result?.data?.session){showSession(result.data.user)}else{say("Signed in, but no active session was returned.",true)}
+      const result=await auth.getSession();if(result?.data?.session){await showSession(result.data.user)}else{say("Signed in, but no active session was returned.",true)}
     }
   }catch(err){say(err?.message||"Authentication failed. Please check your details and try again.",true)}
   finally{button.disabled=false}
 });
-function showSession(user){$("authArea").classList.add("hidden");$("sessionArea").classList.remove("hidden");$("userEmail").textContent=user?.email||"Account authenticated";}
+async function showSession(user){
+  $("authArea").classList.add("hidden");$("sessionArea").classList.remove("hidden");
+  $("userEmail").textContent=user?.email||"Account authenticated";
+  $("backendStatus").textContent="Checking secure Studio access…";
+  try{
+    const tokenResult=await auth.token();
+    const token=tokenResult?.data?.token||tokenResult?.token;
+    if(!token)throw new Error("Neon Auth did not return an access token.");
+    const response=await fetch(API_BASE_URL+"/auth/me",{headers:{Authorization:"Bearer "+token}});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(data?.error||"The secure API rejected this session.");
+    if(Array.isArray(data.memberships)&&data.memberships.length){
+      $("backendStatus").textContent="Secure access active: "+data.memberships.map(m=>m.tenantName+" ("+m.role+")").join(", ");
+    }else{
+      $("backendStatus").textContent="Your account is verified. Workspace access is pending an administrator assignment.";
+    }
+  }catch(err){
+    $("backendStatus").textContent=err?.message||"Could not confirm Studio access. Please try again.";
+  }
+}
 $("signOut").addEventListener("click",async()=>{try{await auth.signOut();$("sessionArea").classList.add("hidden");$("authArea").classList.remove("hidden");setMode("login");say("You have signed out.")}catch(err){say(err?.message||"Could not sign out.",true)}});
-try{const result=await auth.getSession();if(result?.data?.session)showSession(result.data.user)}catch(err){say("Authentication service is temporarily unavailable. Please refresh and try again.",true)}
+try{const result=await auth.getSession();if(result?.data?.session)await showSession(result.data.user)}catch(err){say("Authentication service is temporarily unavailable. Please refresh and try again.",true)}
 </script>
 </body></html>
