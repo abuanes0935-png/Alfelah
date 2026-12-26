@@ -1,0 +1,28 @@
+# Al-Felah Digital Studio
+
+> Your Ideas. Our Digital Solutions.
+
+Al-Felah Digital Studio designs and builds digital products for organizations and businesses.
+
+## Services
+- Website development
+- Web application development
+- Mobile application development
+- AI assistants and workflow automation
+- Business management systems
+- Digital transformation
+- Digital consulting
+
+## Example solution areas
+- Education center management: student registration, class schedules, attendance, fee tracking, staff access, and progress reporting.
+- Retail and inventory: product records, stock movements, sales tracking, supplier information, and business reports.
+- Staff and operations portals: role-based access, task coordination, attendance, approvals, and dashboards.
+- AI customer support: answers to common questions and inquiry routing.
+
+These are illustrative solution examples, not claims of completed client projects. Each project is scoped to the client's requirements.
+
+## Contact
+Project inquiries: https://wa.me/251971307180
+
+## Website
+https://al-felah-studio-website-production.up.railway.app/
