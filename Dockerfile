@@ -7,3 +7,5 @@ COPY llms.txt /usr/share/nginx/html/llms.txt
 EXPOSE 80
 
 COPY business-demo.html /usr/share/nginx/html/business-demo.html
+
+COPY auth.html /usr/share/nginx/html/auth.html
