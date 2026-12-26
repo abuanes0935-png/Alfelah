@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#073B37"><meta name="robots" content="noindex,nofollow">
+<title>Sign in | Al-Felah Digital Studio</title>
+<style>
+:root{--deep:#073B37;--green:#104C49;--gold:#D4AF37;--mint:#E6F7F1;--ink:#172A22;--muted:#64766C;--line:#E1EBE5}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:linear-gradient(135deg,#073B37,#104C49 65%,#17645B);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+.card{width:min(100%,440px);background:#fff;border-radius:20px;padding:30px;box-shadow:0 24px 70px #001c1855}.brand{font-weight:850;color:var(--deep);letter-spacing:.5px}.brand small{display:block;font-size:10px;letter-spacing:2px;color:var(--muted)}.mark{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--deep);color:var(--gold);margin-right:10px;vertical-align:middle}
+h1{font-size:27px;color:var(--deep);margin:26px 0 6px}.muted{color:var(--muted);font-size:14px;margin:0 0 22px}.tabs{display:flex;gap:8px;margin-bottom:20px}.tabs button{flex:1;border:1px solid var(--line);background:#f7faf8;padding:11px;border-radius:9px;color:var(--deep);font-weight:750;cursor:pointer}.tabs button.active{background:var(--deep);color:#fff;border-color:var(--deep)}
+label{display:block;font-size:12px;font-weight:750;color:#42594c;margin:13px 0 6px}input{width:100%;padding:12px;border:1px solid #d9e5dd;border-radius:9px;font:inherit}input:focus{outline:2px solid #b6d9c7;border-color:var(--green)}.primary{width:100%;margin-top:18px;padding:13px;border:0;border-radius:9px;background:var(--green);color:#fff;font-weight:800;cursor:pointer}.primary:disabled{opacity:.55;cursor:wait}.message{min-height:22px;margin-top:13px;font-size:13px;color:var(--green)}.message.error{color:#a12e2e}.hidden{display:none!important}.back{display:block;margin-top:20px;text-align:center;color:var(--muted);font-size:13px;text-decoration:none}.session{background:var(--mint);padding:15px;border-radius:10px;font-size:14px}.note{font-size:11px;color:var(--muted);line-height:1.5;margin-top:18px}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="brand"><span class="mark">F</span> AL-FELAH <small>DIGITAL STUDIO</small></div>
+  <h1 id="heading">Welcome back</h1><p class="muted" id="intro">Sign in to your Al-Felah account.</p>
+  <div id="authArea">
+    <div class="tabs"><button type="button" id="loginTab" class="active">Sign in</button><button type="button" id="signupTab">Create account</button></div>
+    <form id="authForm">
+      <div id="nameWrap" class="hidden"><label for="name">Full name</label><input id="name" name="name" autocomplete="name" minlength="2"></div>
+      <label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" required>
+      <div id="passwordWrap"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" minlength="8" required></div>
+      <div id="otpWrap" class="hidden"><label for="otp">Email verification code</label><input id="otp" name="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}"></div>
+      <button class="primary" id="submit" type="submit">Sign in</button>
+    </form>
+    <div class="message" id="message" role="status" aria-live="polite"></div>
+  </div>
+  <div id="sessionArea" class="hidden"><div class="session"><strong>You are signed in.</strong><p id="userEmail" style="margin:7px 0 0"></p></div><button class="primary" id="signOut" type="button">Sign out</button></div>
+  <p class="note">Email verification is required for new accounts. Use an email address you can access. This page provides authentication; access to private business records and staff permissions must be enforced separately by the application backend.</p>
+  <a class="back" href="/">← Back to Al-Felah Digital Studio</a>
+</main>
+<script type="module">
+import { createAuthClient } from "https://esm.sh/@neon/auth@0.9.0?bundle";
+const auth = createAuthClient("https://ep-damp-union-bhk606ig.neonauth.c-10.eu-central-1.aws.neon.tech/neondb/auth");
+const $ = id => document.getElementById(id);
+let mode = "login";
+let awaitingVerification = false;
+function say(text, error=false){$("message").textContent=text;$("message").classList.toggle("error",error)}
+function setMode(next){
+  mode=next;awaitingVerification=false;
+  $("loginTab").classList.toggle("active",mode==="login");$("signupTab").classList.toggle("active",mode==="signup");
+  $("nameWrap").classList.toggle("hidden",mode!=="signup");$("otpWrap").classList.add("hidden");$("passwordWrap").classList.remove("hidden");
+  $("password").required=true;$("otp").required=false;$("heading").textContent=mode==="login"?"Welcome back":"Create your account";
+  $("intro").textContent=mode==="login"?"Sign in to your Al-Felah account.":"Register with your name, email and a password.";
+  $("submit").textContent=mode==="login"?"Sign in":"Create account";$("message").textContent="";
+}
+$("loginTab").addEventListener("click",()=>setMode("login"));
+$("signupTab").addEventListener("click",()=>setMode("signup"));
+$("authForm").addEventListener("submit",async e=>{
+  e.preventDefault();const button=$("submit");button.disabled=true;say("Please wait…");
+  const email=$("email").value.trim();const password=$("password").value;
+  try{
+    if(awaitingVerification){
+      await auth.emailOtp.verifyEmail({email,otp:$("otp").value.trim()});
+      say("Email verified. Checking your account…");
+      const result=await auth.getSession();if(result?.data?.session){showSession(result.data.user);return}
+      awaitingVerification=false;setMode("login");say("Email verified. Please sign in.");
+    }else if(mode==="signup"){
+      await auth.signUp.email({name:$("name").value.trim(),email,password});
+      awaitingVerification=true;$("passwordWrap").classList.add("hidden");$("password").required=false;
+      $("otpWrap").classList.remove("hidden");$("otp").required=true;$("submit").textContent="Verify email";
+      $("heading").textContent="Check your email";$("intro").textContent="Enter the six-digit verification code sent to "+email+".";
+      say("Account created. A verification code has been sent to your email.");
+    }else{
+      await auth.signIn.email({email,password});
+      const result=await auth.getSession();if(result?.data?.session){showSession(result.data.user)}else{say("Signed in, but no active session was returned.",true)}
+    }
+  }catch(err){say(err?.message||"Authentication failed. Please check your details and try again.",true)}
+  finally{button.disabled=false}
+});
+function showSession(user){$("authArea").classList.add("hidden");$("sessionArea").classList.remove("hidden");$("userEmail").textContent=user?.email||"Account authenticated";}
+$("signOut").addEventListener("click",async()=>{try{await auth.signOut();$("sessionArea").classList.add("hidden");$("authArea").classList.remove("hidden");setMode("login");say("You have signed out.")}catch(err){say(err?.message||"Could not sign out.",true)}});
+try{const result=await auth.getSession();if(result?.data?.session)showSession(result.data.user)}catch(err){say("Authentication service is temporarily unavailable. Please refresh and try again.",true)}
+</script>
+</body></html>
