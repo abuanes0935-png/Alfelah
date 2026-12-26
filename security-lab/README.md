@@ -1,76 +1,61 @@
-# Al-Felah Security Lab
+# Al-Felah Digital Studio Security API
 
-An isolated API foundation for Al-Felah client application prototypes. It is separate from the public Studio website and must not be connected to real customer data until deployment controls are reviewed and verified.
+This API protects the Al-Felah Digital Studio application. Neon Managed Better Auth owns passwords, email verification, sessions and sign-out. This service verifies Neon-issued JWTs against the branch JWKS and applies application-level tenant and role authorization.
 
-## Requirements
+## Runtime
 
-- Node.js 20 or newer
-- npm
-- PostgreSQL 14+
+- Node.js 20+
+- PostgreSQL on the same Neon branch that hosts Managed Better Auth
+- NEON_AUTH_BASE_URL and NEON_AUTH_JWKS_URL from Neon branch auth settings
+- DATABASE_URL for the Neon neondb database
+- CORS_ORIGINS containing the exact trusted website origin
 
-## Run locally
+## Database setup
 
-```bash
-cd security-lab
-npm install
-cp .env.example .env
-# Set DATABASE_URL in your local environment to a dedicated PostgreSQL database.
-npm run dev
-```
+Apply migrations/0002_neon_managed_auth.sql to the Neon branch after enabling Managed Better Auth. It creates the application tables in public and references identity records in neon_auth."user". It does not store passwords or duplicate Better Auth sessions.
 
-Check `http://localhost:3000/health` for process liveness and `http://localhost:3000/ready` for database readiness. Readiness returns 503 unless the database is configured and reachable.
+The API synchronizes a verified Neon user into public.users on first authenticated API request. The user's email must be verified and the Neon user must not be banned.
+
+## First owner setup
+
+Set INITIAL_OWNER_EMAIL on the API service to the exact email address that will own the first Studio workspace. The first verified sign-in from that address creates the initial Al-Felah Digital Studio tenant, assigns the owner role, and writes an audit event. The operation is serialized with a PostgreSQL advisory lock and only succeeds while no tenant exists. Remove INITIAL_OWNER_EMAIL after the first owner has been created.
+
+Do not put passwords, JWTs, database URLs or setup secrets in source control.
+
+## Authentication flow
+
+1. The browser signs up or signs in using Neon Managed Better Auth.
+2. The browser obtains a short-lived JWT using auth.token().
+3. It sends Authorization: Bearer JWT to this API.
+4. The API verifies the EdDSA signature using Neon JWKS and validates issuer, audience and expiry.
+5. The API resolves the user from neon_auth."user" and syncs the application profile.
+6. Tenant routes must require X-Tenant-ID, active membership and a permission through requirePermission.
+
+The old local-password /auth/login route is disabled and returns HTTP 410. Sign-out must be performed through Neon Auth auth.signOut().
+
+## Role policy
+
+- owner / admin: full tenant administration
+- manager: operational records and reports; no membership or tenant administration
+- finance: billing and reports; no tenant or membership administration
+- staff: own-record access only
+- viewer: read-only records, reports and billing
+
+Authorization is deny-by-default. Own-record permissions also require the record owner to match the authenticated user. Tenant IDs and user IDs must come from verified identity and membership data, never from request-body claims.
+
+## Security controls
+
+- Neon JWKS signature verification with EdDSA, issuer and audience validation
+- Verified-email and non-banned-user checks
+- Tenant-scoped role authorization
+- HTTP security headers, strict CORS allowlist and body size limit
+- Global rate limiting and login route removal from the API
+- Append-only audit events enforced by a database trigger
+- Generic error responses that do not disclose internal details
 
 ## Validate
 
-```bash
-npm test
-npm run build
-```
+    npm test
+    npm run build
 
-## Initial owner bootstrap
-
-Apply `migrations/0001_identity_and_audit.sql` to a new, dedicated database first. Set these environment variables securely for a one-time bootstrap:
-
-- `DATABASE_URL`
-- `BOOTSTRAP_TENANT_NAME`
-- `BOOTSTRAP_OWNER_EMAIL`
-- `BOOTSTRAP_OWNER_NAME`
-- `BOOTSTRAP_OWNER_PASSWORD` (12–1024 characters; do not put it in source control)
-
-Then run:
-
-```bash
-npm run bootstrap:owner
-```
-
-The bootstrap uses a PostgreSQL advisory lock and refuses to run if any tenant already exists. It creates the first tenant, owner account, membership and audit event in one transaction. Remove the bootstrap environment variables immediately after success.
-
-## Authentication API
-
-- `POST /auth/login` — validates credentials, issues an opaque bearer token, and returns active tenant memberships.
-- `GET /auth/me` — returns the authenticated user's profile and active memberships.
-- `GET /auth/tenant-context` — returns the caller's active membership for the `X-Tenant-ID` header.
-- `POST /auth/logout` — revokes the current bearer token.
-- `requirePermission(db, permission)` — Fastify pre-handler for future tenant-scoped routes. It requires a valid bearer session, an active membership in the requested tenant, and an explicit role permission. It denies by default.
-
-Send authenticated requests with `Authorization: Bearer <accessToken>`. Tenant-scoped routes must also require `X-Tenant-ID` and use `requirePermission` before querying tenant data. Every application SQL query must include the authenticated tenant ID; the middleware does not automatically scope arbitrary SQL.
-
-## Included baseline
-
-- Strict environment-variable validation without logging secret values
-- HTTP security headers, explicit browser-origin allowlist and request body size limit
-- Global and login-specific rate limiting
-- Generic error responses that do not expose stack traces
-- Scrypt password hashing and verification with unique salts
-- Random session tokens; only SHA-256 digests are persisted
-- Session resolution, expiry checks, last-seen updates and revocation
-- Tenant membership and role-based authorization helpers (deny by default)
-- PostgreSQL schema for tenants, users, memberships, sessions and append-only audit events
-- Database trigger rejecting audit-event UPDATE/DELETE
-- Automated route, authorization, cryptography, build and disposable-PostgreSQL migration checks
-
-## Deliberate limitations
-
-This iteration wires login, logout, session validation, user membership lookup and reusable permission middleware. It does **not** yet provide invitations, password reset/MFA, tenant-scoped business CRUD routes, automated backups, restore drills, production monitoring, or incident response. It is not a production-ready client application. Do not connect it to real customer data or deploy it as production-secure until those controls are implemented, reviewed and tested.
-
-The default CORS origin is local development only. Set production origins explicitly when a reviewed deployment is prepared. Never commit credentials, API keys, access tokens or production secrets.
+The API currently provides identity, membership and reusable authorization middleware. Business CRUD routes must use the middleware and parameter-bound tenant filters before any customer data is exposed.
