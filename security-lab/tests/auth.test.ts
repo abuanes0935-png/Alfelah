@@ -80,7 +80,8 @@ describe("authenticated API routes", () => {
       method: "GET", url: "/protected-test",
       headers: { authorization: `Bearer ${token}`, "x-tenant-id": tenantId }
     });
-    expect(allowed.statusCode).toBe(200);\n    expect(allowed.json()).toEqual({ ok: true, tenantId, actorId: userId });
+    expect(allowed.statusCode).toBe(200);
+    expect(allowed.json()).toEqual({ ok: true, tenantId, actorId: userId });
   });
 
   it("reports ready when the database query succeeds", async () => {
