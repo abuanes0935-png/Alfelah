@@ -3,14 +3,15 @@
   "version": "0.3.0",
   "private": true,
   "description": "Neon Managed Better Auth JWT verification and tenant authorization API for Al-Felah Digital Studio",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "start": "node dist/src/server.js",
     "build": "tsc -p tsconfig.json",
     "test": "vitest run",
-    "test:watch": "vitest",
-    "bootstrap:owner": "tsx scripts/bootstrap-owner.ts"
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@fastify/cors": "^10.0.2",
