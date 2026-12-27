@@ -126,7 +126,7 @@ export async function registerMemberRoutes(
             SET role = COALESCE($3, role),
                 status = COALESCE($4, status)
           WHERE tenant_id = $1 AND user_id = $2 AND role <> 'owner'
-            AND ($5 = 'owner' OR role <> 'admin')
+            AND ($5::text = 'owner' OR role <> 'admin')
           RETURNING tenant_id, user_id, role, status
        ), audit AS (
          INSERT INTO public.audit_events
