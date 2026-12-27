@@ -56,7 +56,7 @@ describe("tenant-scoped finance ledger API", () => {
     expect(response.json().receivables[0].outstanding).toBe(5000);
   });
 
-  it("allows finance role to read but not write financial entries", async () => {
+  it("allows finance role to read and write financial entries", async () => {
     const financeApp = await buildApp(makeDb("finance"), verifyToken);
     const read = await financeApp.inject({ method: "GET", url: "/finance/summary", headers });
     const write = await financeApp.inject({
