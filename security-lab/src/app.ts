@@ -5,6 +5,7 @@ import rateLimit from "@fastify/rate-limit";
 import { config } from "./config.js";
 import { registerAuthRoutes, type NeonTokenVerifier, verifyNeonAccessToken } from "./auth.js";
 import type { SqlExecutor } from "./sessions.js";
+import { registerClientRoutes } from "./clients.js";
 
 export async function buildApp(
   db?: SqlExecutor,
@@ -73,6 +74,7 @@ export async function buildApp(
   });
 
   await registerAuthRoutes(app, db, tokenVerifier);
+  await registerClientRoutes(app, db, tokenVerifier);
 
   app.setNotFoundHandler(async (_request, reply) => {
     return reply.code(404).send({ error: "Not Found" });
