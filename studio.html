@@ -301,9 +301,15 @@ async function loadFinance(){
  $("financePanel").classList.remove("hidden");message("financeListMessage","Loading finance records…");
  try{
   const [summary,ledger,audit]=await Promise.all([api("/finance/summary"),api("/finance/audit?"+(()=>{const params=new URLSearchParams();if($("financeReportFrom").value)params.set("from",$("financeReportFrom").value);if($("financeReportTo").value)params.set("to",$("financeReportTo").value);if($("financeSearch").value.trim())params.set("q",$("financeSearch").value.trim());return params.toString()})()),api("/finance/entries")]);
-  financeEntries=Array.isArray(ledger?.entries)?ledger.entries:Array.isArray(ledger?.data?.entries)?ledger.data.entries:[];
-  const auditEvents=Array.isArray(audit?.events)?audit.events:Array.isArray(audit?.data?.events)?audit.data.events:[];
+  const ledgerCandidates=[ledger?.entries,ledger?.data?.entries,ledger?.result?.entries,ledger?.data?.result?.entries,Array.isArray(ledger)?ledger:null];
+  financeEntries=ledgerCandidates.find(Array.isArray)||[];
+  const auditCandidates=[audit?.events,audit?.data?.events,audit?.result?.events,audit?.data?.result?.events,Array.isArray(audit)?audit:null];
+  const auditEvents=auditCandidates.find(Array.isArray)||[];
   renderFinance();renderFinanceAudit(auditEvents);
+  const ledgerKeys=ledger&&typeof ledger==="object"?Object.keys(ledger).join(","):"not-object";
+  const auditKeys=audit&&typeof audit==="object"?Object.keys(audit).join(","):"not-object";
+  const visibleRows=$("financeRows").querySelectorAll("tr").length;
+  message("financeListMessage","Diagnostic — ledger keys: ["+ledgerKeys+"]; records: "+financeEntries.length+"; audit keys: ["+auditKeys+"]; audit records: "+auditEvents.length+"; table rows: "+visibleRows+"; filters: type="+($("financeTypeFilter").value||"all")+", currency="+($("financeCurrencyFilter").value||"all")+", search="+($("financeSearch").value||"empty"));
   const totals=summary.totals||[];
   $("financeIncome").textContent=totals.length?totals.map(t=>financeMoney(t.income,t.currency)).join(" · "):"0.00";
   $("financeExpenses").textContent=totals.length?totals.map(t=>financeMoney(t.expenses,t.currency)).join(" · "):"0.00";
