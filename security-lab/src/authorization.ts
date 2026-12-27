@@ -19,7 +19,7 @@ const ROLE_PERMISSIONS: Record<Role, ReadonlySet<Permission>> = {
   admin: new Set(PERMISSIONS),
   manager: new Set(["records:read", "records:write", "reports:read", "billing:read", "own-records:read", "own-records:write"]),
   staff: new Set(["own-records:read", "own-records:write"]),
-  finance: new Set(["billing:read", "billing:write", "reports:read", "own-records:read", "own-records:write"]),
+  finance: new Set(["records:read", "billing:read", "billing:write", "reports:read", "own-records:read", "own-records:write"]),
   viewer: new Set(["records:read", "reports:read", "billing:read", "own-records:read"])
 };
 
