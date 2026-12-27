@@ -14,7 +14,15 @@ const baseSchema=z.object({
  dueDate:z.string().date().nullable().optional()
 }).strict();
 const schema=baseSchema.refine(v=>v.amountPaid===0,{message:"Record project payments through Finance Management after creating the project"});
-const patch=baseSchema.partial().extend({confirmFinancialChange:z.boolean().optional().default(false)}).strict().refine(v=>Object.keys(v).some(k=>k!=="confirmFinancialChange")).refine(v=>v.budget===undefined||v.amountPaid===undefined||v.amountPaid<=v.budget,{message:"Amount paid cannot exceed the project budget"});
+const patch=z.object({
+ clientId:z.string().uuid().optional(),name:z.string().trim().min(2).max(180).optional(),
+ serviceType:z.string().trim().max(100).optional(),description:z.string().trim().max(3000).optional(),
+ status:z.enum(["lead","quoted","approved","in_progress","review","completed","on_hold","cancelled","archived"]).optional(),
+ budget:z.coerce.number().min(0).max(999999999999).optional(),
+ amountPaid:z.coerce.number().min(0).max(999999999999).optional(),
+ currency:z.enum(["ETB","USD","SAR"]).optional(),dueDate:z.string().date().nullable().optional(),
+ confirmFinancialChange:z.boolean().optional().default(false)
+}).strict().refine(v=>Object.keys(v).some(k=>k!=="confirmFinancialChange")).refine(v=>v.budget===undefined||v.amountPaid===undefined||v.amountPaid<=v.budget,{message:"Amount paid cannot exceed the project budget"});
 const id=z.string().uuid();
 const invalid=(reply:FastifyReply)=>reply.code(400).send({error:"Invalid project data"});
 export async function registerProjectRoutes(app:FastifyInstance,db?:SqlExecutor,verifyToken?:NeonTokenVerifier):Promise<void>{
