@@ -124,7 +124,7 @@ export async function registerFinanceRoutes(
             SELECT 1 FROM project_lock
              WHERE currency=$8 AND ($2<>'income' OR amount_paid+$7<=budget)
           ))
-            AND ($4::uuid IS NULL OR EXISTS(SELECT 1 FROM client_lock))
+            AND ($4::uuid IS NULL OR EXISTS(SELECT 1 FROM client_lock cl WHERE cl.id=$4 AND ($3::uuid IS NULL OR cl.id=(SELECT client_id FROM project_lock))))
          RETURNING *
        ), updated_project AS (
          UPDATE public.projects p
