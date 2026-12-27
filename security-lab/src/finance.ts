@@ -36,6 +36,7 @@ export async function registerFinanceRoutes(
   if (!db) {
     app.get("/finance/entries", async (_q, r) => r.code(503).send({ error: "Service unavailable" }));
     app.get("/finance/summary", async (_q, r) => r.code(503).send({ error: "Service unavailable" }));
+    app.get("/finance/audit", async (_q, r) => r.code(503).send({ error: "Service unavailable" }));
     app.post("/finance/entries", async (_q, r) => r.code(503).send({ error: "Service unavailable" }));
     return;
   }
