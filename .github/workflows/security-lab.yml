@@ -88,7 +88,10 @@ jobs:
         run: |
           psql -h localhost -U postgres -d security_lab_test -v ON_ERROR_STOP=1 -f migrations/0001_identity_and_audit.sql
           psql -h localhost -U postgres -d security_lab_test -v ON_ERROR_STOP=1 -f migrations/0003_clients.sql
-          test "$(psql -h localhost -U postgres -d security_lab_test -Atc "SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_name IN ('tenants','users','tenant_memberships','user_sessions','audit_events')")" = "5"
+          psql -h localhost -U postgres -d security_lab_test -v ON_ERROR_STOP=1 -f migrations/0004_projects.sql
+          psql -h localhost -U postgres -d security_lab_test -v ON_ERROR_STOP=1 -f migrations/0005_project_archive_restore.sql
+          psql -h localhost -U postgres -d security_lab_test -v ON_ERROR_STOP=1 -f migrations/0006_finance_ledger.sql
+          test "$(psql -h localhost -U postgres -d security_lab_test -Atc "SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_name IN ('tenants','users','tenant_memberships','user_sessions','audit_events','clients','projects','finance_entries')")" = "8"
           test "$(psql -h localhost -U postgres -d security_lab_test -Atc "SELECT count(*) FROM pg_trigger WHERE tgname = 'audit_events_append_only' AND NOT tgisinternal")" = "1"
           psql -h localhost -U postgres -d security_lab_test -v ON_ERROR_STOP=1 -c "INSERT INTO tenants(name) VALUES ('CI tenant')"
           psql -h localhost -U postgres -d security_lab_test -v ON_ERROR_STOP=1 -c "INSERT INTO audit_events(event_type) VALUES ('ci.test')"
