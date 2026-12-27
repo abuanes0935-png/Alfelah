@@ -78,7 +78,7 @@ jobs:
       - name: Test project financial safeguards
         run: npx vitest run tests/projects.test.ts
       - name: Test tenant-scoped finance ledger API
-        run: npx vitest run tests/finance.test.ts
+        run: npx vitest run tests/finance.test.ts --reporter=dot
       - name: Test password and session cryptography
         run: npx vitest run tests/crypto.test.ts tests/sessions.test.ts
       - run: npm run build
