@@ -98,6 +98,11 @@ footer{background:#071E1B}
 
 
 .language-select{border:1px solid #DCE6DE;border-radius:9px;padding:9px 10px;background:#fff;color:#092F2B;font:inherit;font-size:13px;font-weight:700;cursor:pointer;max-width:118px}html[dir="rtl"] body{text-align:right}html[dir="rtl"] .hero-grid,html[dir="rtl"] .links{direction:rtl}html[dir="rtl"] .actions,html[dir="rtl"] .contact-choices{direction:rtl}@media(max-width:800px){.language-select{margin-left:auto}}
+/* Keep the header wordmark horizontal and prevent narrow-screen letter wrapping */
+.brand{flex-shrink:0;white-space:nowrap;}
+.brand>span:last-child{display:block;white-space:nowrap;line-height:1.2;}
+.brand small{white-space:nowrap;}
+@media(max-width:800px){.nav{gap:10px}.brand{gap:8px;font-size:14px}.mark{width:38px;height:38px;flex:0 0 38px}.language-select{margin-left:auto;flex:0 0 auto}}
 .process-list{display:grid;gap:12px;max-width:900px}.process-item{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 6px 20px #092F2B08}.process-item[open]{border-color:#B9CEBF;box-shadow:0 12px 28px #092F2B12}.process-item summary{list-style:none;display:flex;align-items:center;gap:18px;padding:21px 24px;cursor:pointer;font-weight:800;color:var(--deep)}.process-item summary::-webkit-details-marker{display:none}.process-number{font-size:13px;letter-spacing:1.5px;color:#14564B;background:#EDF4EF;border-radius:8px;padding:8px 10px}.process-title{font-size:18px;flex:1}.process-plus{width:34px;height:34px;display:grid;place-items:center;border:1px solid #D8B66E;border-radius:50%;color:#14564B;font-size:25px;font-weight:500;line-height:1;transition:transform .2s,background .2s}.process-item[open] .process-plus{transform:rotate(45deg);background:#F4EEDC}.process-content{padding:0 76px 24px;color:var(--muted);font-size:14px}.process-content p{margin:0 0 12px}.process-content ul{margin:10px 0 14px;padding-inline-start:22px}.process-content li{padding:4px 0}.process-content strong{color:var(--deep)}html[dir="rtl"] .process-content{text-align:right}@media(max-width:540px){.process-item summary{padding:16px;gap:12px}.process-title{font-size:16px}.process-content{padding:0 16px 20px}.process-number{font-size:11px}}</style>
 </head>
 <body>
