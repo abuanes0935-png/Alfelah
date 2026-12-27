@@ -70,6 +70,8 @@ jobs:
         run: npx vitest run tests/audit.test.ts
       - name: Test tenant-scoped repository helper
         run: npx vitest run tests/tenant-repository.test.ts
+      - name: Test tenant-scoped client API
+        run: npx vitest run tests/clients.test.ts
       - name: Test password and session cryptography
         run: npx vitest run tests/crypto.test.ts tests/sessions.test.ts
       - run: npm run build
