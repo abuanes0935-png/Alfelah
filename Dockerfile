@@ -9,3 +9,5 @@ EXPOSE 80
 COPY business-demo.html /usr/share/nginx/html/business-demo.html
 
 COPY auth.html /usr/share/nginx/html/auth.html
+
+COPY studio.html /usr/share/nginx/html/studio.html

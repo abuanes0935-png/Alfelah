@@ -70,6 +70,8 @@ jobs:
         run: npx vitest run tests/audit.test.ts
       - name: Test tenant-scoped repository helper
         run: npx vitest run tests/tenant-repository.test.ts
+      - name: Test tenant-scoped client API
+        run: npx vitest run tests/clients.test.ts
       - name: Test password and session cryptography
         run: npx vitest run tests/crypto.test.ts tests/sessions.test.ts
       - run: npm run build
@@ -78,6 +80,7 @@ jobs:
           PGPASSWORD: postgres
         run: |
           psql -h localhost -U postgres -d security_lab_test -v ON_ERROR_STOP=1 -f migrations/0001_identity_and_audit.sql
+          psql -h localhost -U postgres -d security_lab_test -v ON_ERROR_STOP=1 -f migrations/0003_clients.sql
           test "$(psql -h localhost -U postgres -d security_lab_test -Atc "SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_name IN ('tenants','users','tenant_memberships','user_sessions','audit_events')")" = "5"
           test "$(psql -h localhost -U postgres -d security_lab_test -Atc "SELECT count(*) FROM pg_trigger WHERE tgname = 'audit_events_append_only' AND NOT tgisinternal")" = "1"
           psql -h localhost -U postgres -d security_lab_test -v ON_ERROR_STOP=1 -c "INSERT INTO tenants(name) VALUES ('CI tenant')"
