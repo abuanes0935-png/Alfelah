@@ -127,7 +127,7 @@ a{color:#6B21A8}
   </section>
   <section class="panel" id="projectsPanel">
     <div class="panel-head"><h2>Projects & Service Pipeline</h2><button id="newProject" class="btn" type="button">+ Add project</button></div>
-    <p class="sub">Track each client engagement from lead to delivery, including service, budget and payments.</p>
+    <p class="sub">Track each client engagement from lead to delivery, including service, agreed budget and payments recorded in Finance Management.</p>
     <div class="toolbar"><input id="projectSearch" class="field" type="search" placeholder="Search projects or clients" aria-label="Search projects"><select id="projectStatusFilter" class="field" aria-label="Filter by project status"><option value="">All stages</option><option value="lead">Lead</option><option value="quoted">Quoted</option><option value="approved">Approved</option><option value="in_progress">In progress</option><option value="review">Review</option><option value="completed">Completed</option><option value="on_hold">On hold</option><option value="cancelled">Cancelled</option></select><label style="display:flex;align-items:center;gap:7px;white-space:nowrap"><input id="showArchivedProjects" type="checkbox" style="width:auto"> Show archived</label></div>
     <div class="table-wrap"><table><thead><tr><th>Project</th><th>Client</th><th>Service</th><th>Stage</th><th>Budget</th><th>Paid</th><th>Due date</th><th>Actions</th></tr></thead><tbody id="projectRows"><tr><td colspan="8" class="empty">Loading projects…</td></tr></tbody></table></div>
     <div id="projectListMessage" class="message" role="status"></div>
@@ -176,7 +176,7 @@ a{color:#6B21A8}
         <div class="form-row"><label for="projectService">Service type</label><input id="projectService" class="field" maxlength="100" placeholder="Website, Mobile App, AI automation"></div>
         <div class="form-row"><label for="projectStatus">Stage</label><select id="projectStatus" class="field"><option value="lead">Lead</option><option value="quoted">Quoted</option><option value="approved">Approved</option><option value="in_progress">In progress</option><option value="review">Review</option><option value="completed">Completed</option><option value="on_hold">On hold</option><option value="cancelled">Cancelled</option></select></div>
         <div class="form-row"><label for="projectBudget">Agreed budget</label><input id="projectBudget" class="field" type="number" min="0" step="0.01" value="0"></div>
-        <div class="form-row"><label for="projectPaid">Amount paid</label><input id="projectPaid" class="field" type="number" min="0" step="0.01" value="0"></div>
+        <div class="form-row"><label for="projectPaid">Amount paid (managed in Finance)</label><input id="projectPaid" class="field" type="number" min="0" step="0.01" value="0" readonly aria-readonly="true" title="Record or update payments in Finance Management."></div>
         <div class="form-row"><label for="projectCurrency">Currency</label><select id="projectCurrency" class="field"><option value="ETB">ETB</option><option value="USD">USD</option><option value="SAR">SAR</option></select></div>
         <div class="form-row"><label for="projectDue">Target delivery date</label><input id="projectDue" class="field" type="date"></div>
         <div class="form-row full"><label for="projectDescription">Scope / delivery notes</label><textarea id="projectDescription" class="field" maxlength="3000"></textarea></div>
