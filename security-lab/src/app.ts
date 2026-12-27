@@ -8,6 +8,7 @@ import type { SqlExecutor } from "./sessions.js";
 import { registerClientRoutes } from "./clients.js";
 import { registerMemberRoutes } from "./members.js";
 import { registerProjectRoutes } from "./projects.js";
+import { registerFinanceRoutes } from "./finance.js";
 
 export async function buildApp(
   db?: SqlExecutor,
@@ -79,6 +80,7 @@ export async function buildApp(
   await registerClientRoutes(app, db, tokenVerifier);
   await registerMemberRoutes(app, db, tokenVerifier);
   await registerProjectRoutes(app, db, tokenVerifier);
+  await registerFinanceRoutes(app, db, tokenVerifier);
 
   app.setNotFoundHandler(async (_request, reply) => {
     return reply.code(404).send({ error: "Not Found" });
