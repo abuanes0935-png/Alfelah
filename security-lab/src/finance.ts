@@ -70,6 +70,36 @@ export async function registerFinanceRoutes(
     return reply.send({ entries: result.rows });
   });
 
+  app.get("/finance/audit", {
+    preHandler: requirePermission(db, "billing:read", verifyToken)
+  }, async (request, reply) => {
+    reply.header("cache-control", "no-store");
+    const context = request.authContext;
+    if (!context) return reply.code(401).send({ error: "Unauthorized" });
+    const parsed = z.object({
+      from: z.string().date().optional(),
+      to: z.string().date().optional(),
+      q: z.string().trim().max(100).optional().default("")
+    }).refine(v => !v.from || !v.to || v.from <= v.to).safeParse(request.query);
+    if (!parsed.success) return invalid(reply);
+    const v = parsed.data;
+    const result = await db.query(
+      `SELECT a.id, a.event_type AS "eventType", a.target_type AS "targetType",
+              a.target_id AS "targetId", a.details, a.created_at AS "createdAt",
+              COALESCE(u.display_name, 'Workspace user') AS "actorName"
+         FROM public.audit_events a
+         LEFT JOIN public.users u ON u.id=a.actor_user_id
+        WHERE a.tenant_id=$1
+          AND a.event_type LIKE 'finance.%'
+          AND ($2::date IS NULL OR a.created_at::date >= $2)
+          AND ($3::date IS NULL OR a.created_at::date <= $3)
+          AND ($4='' OR a.event_type ILIKE '%'||$4||'%' OR COALESCE(u.display_name,'') ILIKE '%'||$4||'%' OR COALESCE(a.target_id,'') ILIKE '%'||$4||'%')
+        ORDER BY a.created_at DESC, a.id DESC LIMIT 200`,
+      [context.membership.tenantId, v.from ?? null, v.to ?? null, v.q]
+    );
+    return reply.send({ events: result.rows });
+  });
+
   app.get("/finance/summary", {
     preHandler: requirePermission(db, "billing:read", verifyToken)
   }, async (request, reply) => {
