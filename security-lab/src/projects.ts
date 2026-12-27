@@ -14,7 +14,7 @@ const baseSchema=z.object({
  dueDate:z.string().date().nullable().optional()
 }).strict();
 const schema=baseSchema.refine(v=>v.amountPaid<=v.budget,{message:"Amount paid cannot exceed the project budget"});
-const patch=baseSchema.partial().strict().refine(v=>Object.keys(v).length>0).refine(v=>v.budget===undefined||v.amountPaid===undefined||v.amountPaid<=v.budget,{message:"Amount paid cannot exceed the project budget"});
+const patch=baseSchema.partial().extend({confirmFinancialChange:z.boolean().optional().default(false)}).strict().refine(v=>Object.keys(v).some(k=>k!=="confirmFinancialChange")).refine(v=>v.budget===undefined||v.amountPaid===undefined||v.amountPaid<=v.budget,{message:"Amount paid cannot exceed the project budget"});
 const id=z.string().uuid();
 const invalid=(reply:FastifyReply)=>reply.code(400).send({error:"Invalid project data"});
 export async function registerProjectRoutes(app:FastifyInstance,db?:SqlExecutor,verifyToken?:NeonTokenVerifier):Promise<void>{
@@ -49,10 +49,10 @@ export async function registerProjectRoutes(app:FastifyInstance,db?:SqlExecutor,
   const c=req.authContext;if(!c)return reply.code(401).send({error:"Unauthorized"});const params=z.object({id}).safeParse(req.params),p=patch.safeParse(req.body);if(!params.success||!p.success)return invalid(reply);const v=p.data;
   const result=await db.query(`WITH updated AS (UPDATE public.projects SET
    client_id=COALESCE($3,client_id),name=COALESCE($4,name),service_type=COALESCE($5,service_type),description=COALESCE($6,description),status=COALESCE($7::text,status),archived_from_status=CASE WHEN $7::text='archived' AND status<>'archived' THEN status WHEN status='archived' AND $7::text IS NOT NULL AND $7::text<>'archived' THEN NULL ELSE archived_from_status END,budget=COALESCE($8,budget),amount_paid=COALESCE($9,amount_paid),currency=COALESCE($10,currency),due_date=CASE WHEN $11::boolean THEN $12::date ELSE due_date END,updated_by=$13,updated_at=now()
-   WHERE tenant_id=$1 AND id=$2 AND (status<>'archived' OR $7::text IS NOT NULL) AND ( $3::uuid IS NULL OR EXISTS(SELECT 1 FROM public.clients cl WHERE cl.id=$3 AND cl.tenant_id=$1 AND cl.status<>'archived')) AND COALESCE($9,amount_paid)<=COALESCE($8,budget)
+   WHERE tenant_id=$1 AND id=$2 AND (status<>'archived' OR $7::text IS NOT NULL) AND ( $3::uuid IS NULL OR EXISTS(SELECT 1 FROM public.clients cl WHERE cl.id=$3 AND cl.tenant_id=$1 AND cl.status<>'archived')) AND COALESCE($9,amount_paid)<=COALESCE($8,budget) AND ($15::boolean OR (($8::numeric IS NULL OR $8=budget) AND ($9::numeric IS NULL OR $9=amount_paid) AND ($10::text IS NULL OR $10=currency)))
    RETURNING *),audit AS(INSERT INTO public.audit_events(tenant_id,actor_user_id,event_type,target_type,target_id,details) SELECT tenant_id,$13,'project.updated','project',id::text,jsonb_build_object('changedFields',$14::jsonb,'financialSnapshot',jsonb_build_object('budget',budget,'amountPaid',amount_paid,'currency',currency)) FROM updated)
    SELECT id,client_id AS "clientId",name,service_type AS "serviceType",description,status,budget::float8 AS budget,amount_paid::float8 AS "amountPaid",currency,due_date AS "dueDate" FROM updated`,
-  [c.membership.tenantId,params.data.id,v.clientId??null,v.name??null,v.serviceType??null,v.description??null,v.status??null,v.budget??null,v.amountPaid??null,v.currency??null,Object.prototype.hasOwnProperty.call(v,"dueDate"),v.dueDate??null,c.session.userId,JSON.stringify(Object.keys(v))]);
+  [c.membership.tenantId,params.data.id,v.clientId??null,v.name??null,v.serviceType??null,v.description??null,v.status??null,v.budget??null,v.amountPaid??null,v.currency??null,Object.prototype.hasOwnProperty.call(v,"dueDate"),v.dueDate??null,c.session.userId,JSON.stringify(Object.keys(v).filter(k=>k!=="confirmFinancialChange")),v.confirmFinancialChange===true]);
   if(!result.rows[0])return reply.code(404).send({error:"Project not found or values are invalid"});return reply.send({project:result.rows[0]});
  });
  app.post("/projects/:id/restore",{preHandler:requirePermission(db,"records:write",verifyToken)},async(req,reply)=>{
