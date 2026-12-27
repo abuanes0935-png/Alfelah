@@ -177,7 +177,7 @@ function translateWholePage(code){
  });
  try{localStorage.setItem("alfelah-language",code)}catch(e){}
 }
-let preferred="en";try{preferred=localStorage.getItem("alfelah-language")||"en"}catch(e){}
+let preferred="en";try{preferred=new URLSearchParams(location.search).get("lang")||localStorage.getItem("alfelah-language")||"en"}catch(e){}
 langSelect.value=preferred;
 langSelect.addEventListener("change",()=>translateWholePage(langSelect.value));
 translateWholePage(preferred);
