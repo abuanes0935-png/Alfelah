@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requirePermission, type NeonTokenVerifier } from "./auth.js";
 import type { SqlExecutor } from "./sessions.js";
 
-const schema=z.object({
+const baseSchema=z.object({
  clientId:z.string().uuid(),name:z.string().trim().min(2).max(180),
  serviceType:z.string().trim().max(100).optional().default(""),
  description:z.string().trim().max(3000).optional().default(""),
@@ -12,8 +12,9 @@ const schema=z.object({
  amountPaid:z.coerce.number().min(0).max(999999999999).optional().default(0),
  currency:z.enum(["ETB","USD","SAR"]).optional().default("ETB"),
  dueDate:z.string().date().nullable().optional()
-}).strict().refine(v=>v.amountPaid<=v.budget,{message:"Amount paid cannot exceed the project budget"});
-const patch=schema.partial().refine(v=>Object.keys(v).length>0);
+}).strict();
+const schema=baseSchema.refine(v=>v.amountPaid<=v.budget,{message:"Amount paid cannot exceed the project budget"});
+const patch=baseSchema.partial().strict().refine(v=>Object.keys(v).length>0).refine(v=>v.budget===undefined||v.amountPaid===undefined||v.amountPaid<=v.budget,{message:"Amount paid cannot exceed the project budget"});
 const id=z.string().uuid();
 const invalid=(reply:FastifyReply)=>reply.code(400).send({error:"Invalid project data"});
 export async function registerProjectRoutes(app:FastifyInstance,db?:SqlExecutor,verifyToken?:NeonTokenVerifier):Promise<void>{
