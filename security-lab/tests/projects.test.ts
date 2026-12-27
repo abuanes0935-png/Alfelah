@@ -6,7 +6,6 @@ import type { SqlExecutor } from "../src/sessions.js";
 
 const tenantId = "11111111-1111-4111-8111-111111111111";
 const userId = "22222222-2222-4222-8222-222222222222";
-const clientId = "33333333-3333-4333-8333-333333333333";
 const projectId = "44444444-4444-4444-8444-444444444444";
 const token = "eyJhbGciOiJFZERTQSJ9.eyJzdWIiOiIyMjIyMjIyMiJ9.signature";
 
@@ -19,9 +18,6 @@ function makeDb() {
       if (sql.includes("AND m.tenant_id = $2") && values?.[1] !== tenantId) return { rows: [] };
       if (sql.includes('AS "userId"')) return { rows: [{ userId, tenantId, role: "owner", status: "active" }] };
       return { rows: [{ user_id: userId, tenant_id: tenantId, role: "owner", status: "active", tenant_name: "Al-Felah Digital Studio" }] };
-    }
-    if (sql.includes("UPDATE public.projects SET") && sql.includes("confirmFinancialChange") === false) {
-      return { rows: [] };
     }
     if (sql.includes("WITH updated AS (UPDATE public.projects SET")) {
       return values?.[14] === true
