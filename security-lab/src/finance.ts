@@ -7,7 +7,7 @@ const createSchema = z.object({
   type: z.enum(["income", "expense"]),
   category: z.string().trim().min(2).max(100),
   description: z.string().trim().max(2000).optional().default(""),
-  amount: z.coerce.number().positive().max(999999999999).refine(v => Math.round(v * 100) === v * 100, "Use no more than two decimal places"),
+  amount: z.coerce.number().positive().max(999999999999).refine(v => Math.abs(v * 100 - Math.round(v * 100)) < 1e-8, "Use no more than two decimal places"),
   currency: z.enum(["ETB", "USD", "SAR"]),
   clientId: z.string().uuid().nullable().optional(),
   projectId: z.string().uuid().nullable().optional(),
