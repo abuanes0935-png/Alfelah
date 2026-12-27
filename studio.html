@@ -294,7 +294,7 @@ async function renderFinanceAudit(events){
  if(!events.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=5;td.className="empty";td.textContent="No finance audit events found.";tr.append(td);body.append(tr);return}
  for(const event of events){const tr=document.createElement("tr");const date=new Date(event.createdAt);const details=event.details&&typeof event.details==="object"?Object.entries(event.details).map(([k,v])=>k+": "+(typeof v==="object"?JSON.stringify(v):String(v))).join(" · "):"";const vals=[Number.isNaN(date.getTime())?"—":date.toLocaleString(),event.eventType||"—",event.actorName||"—",(event.targetType||"")+(event.targetId?" #"+event.targetId:""),details||"—"];for(const value of vals){const td=document.createElement("td");td.textContent=value;tr.append(td)}body.append(tr)}
 }
-function loadFinance(){
+async function loadFinance(){
  if(!canReadFinance){$("financePanel").classList.add("hidden");return}
  $("financePanel").classList.remove("hidden");message("financeListMessage","Loading finance records…");
  try{
