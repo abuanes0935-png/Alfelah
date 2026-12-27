@@ -98,4 +98,45 @@ describe("tenant-scoped finance ledger API", () => {
     expect(response.statusCode).toBe(409);
     await financeApp.close();
   });
+
+  it("returns only tenant-scoped finance audit events and applies filters", async () => {
+    const db = makeDb();
+    const auditApp = await buildApp(db, verifyToken);
+    const response = await auditApp.inject({
+      method: "GET",
+      url: "/finance/audit?from=2026-12-01&to=2026-12-31&q=finance.entry_created",
+      headers
+    });
+    expect(response.statusCode).toBe(200);
+    expect(response.json().events).toEqual([]);
+    const call = db.query.mock.calls.find(([sql]) => String(sql).includes("FROM public.audit_events a"));
+    expect(call).toBeDefined();
+    expect(call?.[0]).toContain("a.tenant_id=$1");
+    expect(call?.[0]).toContain("a.event_type LIKE 'finance.%'");
+    expect(call?.[1]).toEqual([tenantId, "2026-12-01", "2026-12-31", "finance.entry_created"]);
+    await auditApp.close();
+  });
+
+  it("allows finance role to read the audit trail but denies staff", async () => {
+    const financeApp = await buildApp(makeDb("finance"), verifyToken);
+    const allowed = await financeApp.inject({ method: "GET", url: "/finance/audit", headers });
+    expect(allowed.statusCode).toBe(200);
+    await financeApp.close();
+
+    const staffApp = await buildApp(makeDb("staff"), verifyToken);
+    const denied = await staffApp.inject({ method: "GET", url: "/finance/audit", headers });
+    expect(denied.statusCode).toBe(403);
+    await staffApp.close();
+  });
+
+  it("rejects an invalid audit date range", async () => {
+    const auditApp = await buildApp(makeDb(), verifyToken);
+    const response = await auditApp.inject({
+      method: "GET",
+      url: "/finance/audit?from=2026-12-31&to=2026-12-01",
+      headers
+    });
+    expect(response.statusCode).toBe(400);
+    await auditApp.close();
+  });
 });
