@@ -17,7 +17,12 @@ const patch=schema.partial().refine(v=>Object.keys(v).length>0);
 const id=z.string().uuid();
 const invalid=(reply:FastifyReply)=>reply.code(400).send({error:"Invalid project data"});
 export async function registerProjectRoutes(app:FastifyInstance,db?:SqlExecutor,verifyToken?:NeonTokenVerifier):Promise<void>{
- if(!db){for(const method of ["get","post","patch"] as const){app[method]("/projects"+(method==="patch"?"/:id":""),async(_q,r)=>r.code(503).send({error:"Service unavailable"}))}return}
+ if(!db){
+  app.get("/projects",async(_q,r)=>r.code(503).send({error:"Service unavailable"}));
+  app.post("/projects",async(_q,r)=>r.code(503).send({error:"Service unavailable"}));
+  app.patch("/projects/:id",async(_q,r)=>r.code(503).send({error:"Service unavailable"}));
+  return;
+ }
  app.get("/projects",{preHandler:requirePermission(db,"records:read",verifyToken)},async(req,reply)=>{
   reply.header("cache-control","no-store");const c=req.authContext;if(!c)return reply.code(401).send({error:"Unauthorized"});
   const parsed=z.object({q:z.string().trim().max(100).optional().default(""),status:z.string().optional()}).safeParse(req.query);if(!parsed.success)return invalid(reply);
