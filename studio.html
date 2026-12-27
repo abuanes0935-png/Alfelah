@@ -283,8 +283,10 @@ async function loadProjects(){message("projectListMessage","Loading projects…"
 function financeMoney(value,currency){return (currency||"ETB")+" "+Number(value||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}
 function renderFinance(){
  const body=$("financeRows");body.replaceChildren();
- const q=$("financeSearch").value.trim().toLowerCase(),type=$("financeTypeFilter").value,currency=$("financeCurrencyFilter").value;
- const shown=financeEntries.filter(e=>(!type||e.type===type)&&(!currency||e.currency===currency)&&[e.category,e.description,e.clientName,e.projectName,e.reference].join(" ").toLowerCase().includes(q));
+ const q=$("financeSearch").value.trim().toLowerCase(),type=$("financeTypeFilter").value.trim().toLowerCase(),currency=$("financeCurrencyFilter").value.trim().toUpperCase();
+ const records=Array.isArray(financeEntries)?financeEntries:[];
+ const normalized=records.map(e=>({...e,type:String(e.type??e.entry_type??e.entryType??"").trim().toLowerCase(),currency:String(e.currency??"ETB").trim().toUpperCase(),category:e.category??e.description??"Uncategorized",description:e.description??"",clientName:e.clientName??e.client_name??"",projectName:e.projectName??e.project_name??"",paymentMethod:e.paymentMethod??e.payment_method??"",occurredOn:e.occurredOn??e.occurred_on??"",reference:e.reference??""}));
+ const shown=normalized.filter(e=>(!type||e.type===type)&&(!currency||e.currency===currency)&&[e.category,e.description,e.clientName,e.projectName,e.reference].filter(Boolean).join(" ").toLowerCase().includes(q));
  const totals={};for(const e of shown){const c=e.currency||"ETB";if(!totals[c])totals[c]={income:0,expense:0};totals[c][e.type==="income"?"income":"expense"]+=Number(e.amount||0)}$("financeReportSummary").textContent=Object.keys(totals).length?Object.entries(totals).map(([c,v])=>c+" — Income: "+financeMoney(v.income,c)+" · Expenses: "+financeMoney(v.expense,c)+" · Net: "+financeMoney(v.income-v.expense,c)).join(" | "):"No entries in the selected period.";
  if(!shown.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=7;td.className="empty";td.textContent="No matching finance entries.";tr.append(td);body.append(tr);return}
  for(const e of shown){const tr=document.createElement("tr");const vals=[e.occurredOn||"—",e.type==="income"?"Income":"Expense",e.category,[e.clientName,e.projectName].filter(Boolean).join(" / ")||"—",financeMoney(e.amount,e.currency),e.paymentMethod||"—",e.reference||"—"];for(const value of vals){const td=document.createElement("td");td.textContent=value;tr.append(td)}body.append(tr)}
@@ -299,7 +301,9 @@ async function loadFinance(){
  $("financePanel").classList.remove("hidden");message("financeListMessage","Loading finance records…");
  try{
   const [summary,ledger,audit]=await Promise.all([api("/finance/summary"),api("/finance/audit?"+(()=>{const params=new URLSearchParams();if($("financeReportFrom").value)params.set("from",$("financeReportFrom").value);if($("financeReportTo").value)params.set("to",$("financeReportTo").value);if($("financeSearch").value.trim())params.set("q",$("financeSearch").value.trim());return params.toString()})()),api("/finance/entries")]);
-  financeEntries=ledger.entries||[];renderFinance();renderFinanceAudit(audit.events||[]);
+  financeEntries=Array.isArray(ledger?.entries)?ledger.entries:Array.isArray(ledger?.data?.entries)?ledger.data.entries:[];
+  const auditEvents=Array.isArray(audit?.events)?audit.events:Array.isArray(audit?.data?.events)?audit.data.events:[];
+  renderFinance();renderFinanceAudit(auditEvents);
   const totals=summary.totals||[];
   $("financeIncome").textContent=totals.length?totals.map(t=>financeMoney(t.income,t.currency)).join(" · "):"0.00";
   $("financeExpenses").textContent=totals.length?totals.map(t=>financeMoney(t.expenses,t.currency)).join(" · "):"0.00";
