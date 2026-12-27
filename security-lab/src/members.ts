@@ -89,7 +89,7 @@ export async function registerMemberRoutes(
          INSERT INTO public.audit_events
            (tenant_id, actor_user_id, event_type, target_type, target_id, details)
          SELECT tenant_id, $4, 'member.assigned', 'membership', user_id::text,
-                jsonb_build_object('email', $5, 'role', role, 'status', status)
+                jsonb_build_object('email', $5::text, 'role', role, 'status', status)
            FROM assigned
          RETURNING id
        )
