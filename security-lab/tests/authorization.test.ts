@@ -29,6 +29,8 @@ describe("tenant authorization policy", () => {
   it("keeps finance permissions separate from tenant administration", () => {
     const finance = { ...staff, role: "finance" as const };
     expect(hasPermission(finance, "billing:write")).toBe(true);
+    expect(hasPermission(finance, "records:read")).toBe(true);
+    expect(hasPermission(finance, "records:write")).toBe(false);
     expect(hasPermission(finance, "members:manage")).toBe(false);
     expect(hasPermission(finance, "tenant:manage")).toBe(false);
   });
