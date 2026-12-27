@@ -20,7 +20,7 @@ function makeDb() {
       return { rows: [{ user_id: userId, tenant_id: tenantId, role: "owner", status: "active", tenant_name: "Al-Felah Digital Studio" }] };
     }
     if (sql.includes("WITH updated AS (UPDATE public.projects SET")) {
-      return values?.[14] === true
+      return values?.[14] === true && values?.[8] === 6000
         ? { rows: [{ id: projectId, budget: 7000, amountPaid: 6000, currency: "ETB", status: "in_progress" }] }
         : { rows: [] };
     }
@@ -70,6 +70,14 @@ describe("project financial safeguards", () => {
     const call = db.query.mock.calls.filter(([sql]) => String(sql).includes("WITH updated AS (UPDATE public.projects SET")).at(-1);
     expect(call?.[1]?.[14]).toBe(true);
     expect(call?.[1]?.[13]).toBe(JSON.stringify(["serviceType", "description", "status", "budget", "amountPaid", "currency"]));
+  });
+
+  it("never allows a direct paid-amount edit, even when confirmed", async () => {
+    const response = await app.inject({
+      method: "PATCH", url: `/projects/${projectId}`, headers,
+      payload: { budget: 7000, amountPaid: 5000, confirmFinancialChange: true }
+    });
+    expect(response.statusCode).toBe(404);
   });
 
   it("restores status without changing budget, paid amount, or currency", async () => {
