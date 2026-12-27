@@ -132,6 +132,41 @@ a{color:#6B21A8}
     <div class="table-wrap"><table><thead><tr><th>Project</th><th>Client</th><th>Service</th><th>Stage</th><th>Budget</th><th>Paid</th><th>Due date</th><th>Actions</th></tr></thead><tbody id="projectRows"><tr><td colspan="8" class="empty">Loading projects…</td></tr></tbody></table></div>
     <div id="projectListMessage" class="message" role="status"></div>
   </section>
+  <section id="financePanel" class="panel hidden">
+    <div class="panel-head"><h2>Finance Management</h2><button id="refreshFinance" class="btn alt" type="button">Refresh</button></div>
+    <p class="sub">Track income, expenses, client payments, project balances, and financial activity for this workspace.</p>
+    <div id="financeSetupNotice" class="notice">Finance ledger setup is prepared. It will activate after the finance database upgrade is approved and applied.</div>
+    <div id="financeWorkspace" class="hidden">
+      <div class="stats" id="financeTotals">
+        <div class="stat"><span>Total income</span><strong id="financeIncome">—</strong><small>Recorded income</small></div>
+        <div class="stat"><span>Total expenses</span><strong id="financeExpenses">—</strong><small>Recorded expenses</small></div>
+        <div class="stat"><span>Net balance</span><strong id="financeNet">—</strong><small>Income minus expenses</small></div>
+      </div>
+      <div class="toolbar"><button id="newFinanceEntry" class="btn" type="button">+ Record entry</button><select id="financeTypeFilter" class="field" aria-label="Filter finance type"><option value="">All entries</option><option value="income">Income</option><option value="expense">Expense</option></select><select id="financeCurrencyFilter" class="field" aria-label="Filter currency"><option value="">All currencies</option><option>ETB</option><option>USD</option><option>SAR</option></select><input id="financeSearch" class="field" type="search" placeholder="Search finance records"></div>
+      <div id="financeReceivables" class="sub"></div>
+      <div class="table-wrap"><table><thead><tr><th>Date</th><th>Type</th><th>Category</th><th>Client / Project</th><th>Amount</th><th>Method</th><th>Reference</th></tr></thead><tbody id="financeRows"><tr><td colspan="7" class="empty">No finance entries yet.</td></tr></tbody></table></div>
+      <div id="financeListMessage" class="message" role="status"></div>
+      <section id="financeEditor" class="panel hidden">
+        <div class="panel-head"><h2 id="financeEditorTitle">Record finance entry</h2><button id="closeFinanceEditor" class="btn alt" type="button">Close</button></div>
+        <form id="financeForm">
+          <div class="form-grid">
+            <div class="form-row"><label for="financeEntryType">Entry type *</label><select id="financeEntryType" class="field" required><option value="income">Income / Payment received</option><option value="expense">Expense</option></select></div>
+            <div class="form-row"><label for="financeCategory">Category *</label><input id="financeCategory" class="field" required minlength="2" maxlength="100" placeholder="e.g. Project payment, Hosting"></div>
+            <div class="form-row"><label for="financeAmount">Amount *</label><input id="financeAmount" class="field" type="number" min="0.01" step="0.01" required></div>
+            <div class="form-row"><label for="financeCurrency">Currency *</label><select id="financeCurrency" class="field"><option>ETB</option><option>USD</option><option>SAR</option></select></div>
+            <div class="form-row"><label for="financeClient">Client (optional)</label><select id="financeClient" class="field"><option value="">No client selected</option></select></div>
+            <div class="form-row"><label for="financeProject">Project (optional)</label><select id="financeProject" class="field"><option value="">No project selected</option></select></div>
+            <div class="form-row"><label for="financeMethod">Payment method</label><input id="financeMethod" class="field" maxlength="40" placeholder="Cash, bank, mobile money"></div>
+            <div class="form-row"><label for="financeReference">Reference</label><input id="financeReference" class="field" maxlength="120" placeholder="Receipt or transaction ID"></div>
+            <div class="form-row"><label for="financeDate">Date</label><input id="financeDate" class="field" type="date"></div>
+            <div class="form-row full"><label for="financeDescription">Description / notes</label><textarea id="financeDescription" class="field" maxlength="2000"></textarea></div>
+          </div>
+          <div class="form-actions"><button id="saveFinanceEntry" class="btn" type="submit">Save entry</button><button id="cancelFinanceEntry" class="btn alt" type="button">Cancel</button></div>
+          <div id="financeFormMessage" class="message" role="status"></div>
+        </form>
+      </section>
+    </div>
+  </section>
   <section id="projectDetails" class="panel hidden" aria-live="polite"><div class="panel-head"><h2 id="projectDetailTitle">Project details</h2><button id="closeProjectDetails" class="btn alt" type="button">Close details</button></div><div class="form-grid"><div class="form-row"><label>Client</label><div id="projectDetailClient" class="field"></div></div><div class="form-row"><label>Service</label><div id="projectDetailService" class="field"></div></div><div class="form-row"><label>Stage</label><div id="projectDetailStage" class="field"></div></div><div class="form-row"><label>Agreed budget</label><div id="projectDetailBudget" class="field"></div></div><div class="form-row"><label>Paid</label><div id="projectDetailPaid" class="field"></div></div><div class="form-row"><label>Remaining balance</label><div id="projectDetailBalance" class="field"></div></div><div class="form-row"><label>Target delivery</label><div id="projectDetailDue" class="field"></div></div><div class="form-row"><label>Last updated</label><div id="projectDetailUpdated" class="field"></div></div><div class="form-row full"><label>Scope / delivery notes</label><div id="projectDetailDescription" class="field" style="white-space:pre-wrap;min-height:72px"></div></div></div></section>\n  <section id="projectEditor" class="panel hidden">
     <div class="panel-head"><h2 id="projectEditorTitle">Add project</h2><button id="closeProjectEditor" class="btn alt" type="button">Close</button></div>
     <form id="projectForm">
