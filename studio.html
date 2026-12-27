@@ -146,6 +146,8 @@ a{color:#6B21A8}
       <div id="financeReceivables" class="sub"></div>
       <div class="table-wrap"><table><thead><tr><th>Date</th><th>Type</th><th>Category</th><th>Client / Project</th><th>Amount</th><th>Method</th><th>Reference</th></tr></thead><tbody id="financeRows"><tr><td colspan="7" class="empty">No finance entries yet.</td></tr></tbody></table></div>
       <div id="financeListMessage" class="message" role="status"></div>
+      <section class="panel" style="margin-top:14px"><div class="panel-head"><h3>Financial Audit Trail</h3><button id="refreshFinanceAudit" class="btn alt" type="button">Refresh audit</button></div><p class="sub">Read-only history of finance actions in this workspace. Audit records cannot be edited or deleted.</p><div class="table-wrap"><table><thead><tr><th>Time</th><th>Action</th><th>Actor</th><th>Record</th><th>Details</th></tr></thead><tbody id="financeAuditRows"><tr><td colspan="5" class="empty">Loading audit history…</td></tr></tbody></table></div><div id="financeAuditMessage" class="message" role="status"></div></section>
+
       <section id="financeEditor" class="panel hidden">
         <div class="panel-head"><h2 id="financeEditorTitle">Record finance entry</h2><button id="closeFinanceEditor" class="btn alt" type="button">Close</button></div>
         <form id="financeForm">
@@ -287,12 +289,17 @@ function renderFinance(){
  if(!shown.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=7;td.className="empty";td.textContent="No matching finance entries.";tr.append(td);body.append(tr);return}
  for(const e of shown){const tr=document.createElement("tr");const vals=[e.occurredOn||"—",e.type==="income"?"Income":"Expense",e.category,[e.clientName,e.projectName].filter(Boolean).join(" / ")||"—",financeMoney(e.amount,e.currency),e.paymentMethod||"—",e.reference||"—"];for(const value of vals){const td=document.createElement("td");td.textContent=value;tr.append(td)}body.append(tr)}
 }
-async function loadFinance(){
+async function renderFinanceAudit(events){
+ const body=$("financeAuditRows");body.replaceChildren();
+ if(!events.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=5;td.className="empty";td.textContent="No finance audit events found.";tr.append(td);body.append(tr);return}
+ for(const event of events){const tr=document.createElement("tr");const date=new Date(event.createdAt);const details=event.details&&typeof event.details==="object"?Object.entries(event.details).map(([k,v])=>k+": "+(typeof v==="object"?JSON.stringify(v):String(v))).join(" · "):"";const vals=[Number.isNaN(date.getTime())?"—":date.toLocaleString(),event.eventType||"—",event.actorName||"—",(event.targetType||"")+(event.targetId?" #"+event.targetId:""),details||"—"];for(const value of vals){const td=document.createElement("td");td.textContent=value;tr.append(td)}body.append(tr)}
+}
+function loadFinance(){
  if(!canReadFinance){$("financePanel").classList.add("hidden");return}
  $("financePanel").classList.remove("hidden");message("financeListMessage","Loading finance records…");
  try{
-  const [summary,ledger]=await Promise.all([api("/finance/summary"),api("/finance/entries?"+(()=>{const params=new URLSearchParams();if($("financeTypeFilter").value)params.set("type",$("financeTypeFilter").value);if($("financeCurrencyFilter").value)params.set("currency",$("financeCurrencyFilter").value);if($("financeSearch").value.trim())params.set("q",$("financeSearch").value.trim());if($("financeReportFrom").value)params.set("from",$("financeReportFrom").value);if($("financeReportTo").value)params.set("to",$("financeReportTo").value);return params.toString()})())]);
-  financeEntries=ledger.entries||[];renderFinance();
+  const [summary,ledger,audit]=await Promise.all([api("/finance/summary"),api("/finance/audit?"+(()=>{const params=new URLSearchParams();if($("financeReportFrom").value)params.set("from",$("financeReportFrom").value);if($("financeReportTo").value)params.set("to",$("financeReportTo").value);if($("financeSearch").value.trim())params.set("q",$("financeSearch").value.trim());return params.toString()})()),api("/finance/entries?"+(()=>{const params=new URLSearchParams();if($("financeTypeFilter").value)params.set("type",$("financeTypeFilter").value);if($("financeCurrencyFilter").value)params.set("currency",$("financeCurrencyFilter").value);if($("financeSearch").value.trim())params.set("q",$("financeSearch").value.trim());if($("financeReportFrom").value)params.set("from",$("financeReportFrom").value);if($("financeReportTo").value)params.set("to",$("financeReportTo").value);return params.toString()})())]);
+  financeEntries=ledger.entries||[];renderFinance();renderFinanceAudit(audit.events||[]);
   const totals=summary.totals||[];
   $("financeIncome").textContent=totals.length?totals.map(t=>financeMoney(t.income,t.currency)).join(" · "):"0.00";
   $("financeExpenses").textContent=totals.length?totals.map(t=>financeMoney(t.expenses,t.currency)).join(" · "):"0.00";
@@ -331,6 +338,7 @@ $("clientForm").addEventListener("submit",async event=>{event.preventDefault();c
 $("memberForm").addEventListener("submit",async event=>{event.preventDefault();const button=$("addMember");button.disabled=true;message("memberFormMessage","Adding member…");try{await api("/members",{method:"POST",body:JSON.stringify({email:$("memberEmail").value.trim(),role:$("memberRole").value})});$("memberForm").reset();await loadMembers();message("memberFormMessage","Member added to this workspace.")}catch(error){message("memberFormMessage",error.message,true)}finally{button.disabled=false}});
 
 $("refreshFinance").addEventListener("click",loadFinance);
+$("refreshFinanceAudit").addEventListener("click",loadFinance);
 $("applyFinanceReport").addEventListener("click",()=>{if($("financeReportFrom").value&&$("financeReportTo").value&&$("financeReportFrom").value>$("financeReportTo").value){message("financeListMessage","The start date must be on or before the end date.",true);return}loadFinance()});
 $("exportFinanceCsv").addEventListener("click",()=>{const q=$("financeSearch").value.trim().toLowerCase(),type=$("financeTypeFilter").value,currency=$("financeCurrencyFilter").value;const rows=financeEntries.filter(e=>(!type||e.type===type)&&(!currency||e.currency===currency)&&[e.category,e.description,e.clientName,e.projectName,e.reference].join(" ").toLowerCase().includes(q));if(!rows.length){message("financeListMessage","There are no entries to export.");return}const safe=v=>{let s=String(v??"");if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};const csv=[["Date","Type","Category","Description","Client","Project","Amount","Currency","Payment method","Reference"],...rows.map(e=>[e.occurredOn,e.type,e.category,e.description,e.clientName,e.projectName,e.amount,e.currency,e.paymentMethod,e.reference])].map(row=>row.map(safe).join(",")).join("\r\n");const a=document.createElement("a");a.href="data:text/csv;charset=utf-8,%EF%BB%BF"+encodeURIComponent(csv);a.download="al-felah-finance-report.csv";document.body.append(a);a.click();a.remove()});
 $("newFinanceEntry").addEventListener("click",()=>{if(canWriteFinance)setFinanceEditor(true)});
