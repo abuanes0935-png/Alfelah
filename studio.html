@@ -290,7 +290,7 @@ async function loadFinance(){
  if(!canReadFinance){$("financePanel").classList.add("hidden");return}
  $("financePanel").classList.remove("hidden");message("financeListMessage","Loading finance records…");
  try{
-  const [summary,ledger]=await Promise.all([api("/finance/summary"),api("/finance/entries?"+new URLSearchParams({type:$("financeTypeFilter").value,currency:$("financeCurrencyFilter").value,q:$("financeSearch").value.trim()}).toString())]);
+  const [summary,ledger]=await Promise.all([api("/finance/summary"),api("/finance/entries?"+(()=>{const params=new URLSearchParams();if($("financeTypeFilter").value)params.set("type",$("financeTypeFilter").value);if($("financeCurrencyFilter").value)params.set("currency",$("financeCurrencyFilter").value);if($("financeSearch").value.trim())params.set("q",$("financeSearch").value.trim());return params.toString()})())]);
   financeEntries=ledger.entries||[];renderFinance();
   const totals=summary.totals||[];
   $("financeIncome").textContent=totals.length?totals.map(t=>financeMoney(t.income,t.currency)).join(" · "):"0.00";
