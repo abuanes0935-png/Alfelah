@@ -24,16 +24,23 @@ CREATE INDEX IF NOT EXISTS finance_entries_tenant_project_idx
   ON public.finance_entries(tenant_id, project_id) WHERE project_id IS NOT NULL;
 
 -- Preserve historical amounts already recorded on projects, without changing projects.
-INSERT INTO public.finance_entries
-  (tenant_id, entry_type, category, description, amount, currency, client_id, project_id, reference, occurred_on, created_by)
-SELECT p.tenant_id, 'income', 'Opening balance',
-       'Opening balance carried forward from the existing project payment record.',
-       p.amount_paid, p.currency, p.client_id, p.id,
-       'PROJECT-OPENING-' || p.id::text, CURRENT_DATE, p.created_by
-  FROM public.projects p
- WHERE p.amount_paid > 0
-   AND NOT EXISTS (
-     SELECT 1 FROM public.finance_entries f
-      WHERE f.tenant_id = p.tenant_id
-        AND f.reference = 'PROJECT-OPENING-' || p.id::text
-   );
+WITH carried AS (
+  INSERT INTO public.finance_entries
+    (tenant_id, entry_type, category, description, amount, currency, client_id, project_id, reference, occurred_on, created_by)
+  SELECT p.tenant_id, 'income', 'Opening balance',
+         'Opening balance carried forward from the existing project payment record.',
+         p.amount_paid, p.currency, p.client_id, p.id,
+         'PROJECT-OPENING-' || p.id::text, CURRENT_DATE, p.created_by
+    FROM public.projects p
+   WHERE p.amount_paid > 0
+     AND NOT EXISTS (
+       SELECT 1 FROM public.finance_entries f
+        WHERE f.tenant_id = p.tenant_id
+          AND f.reference = 'PROJECT-OPENING-' || p.id::text
+     )
+  RETURNING tenant_id, created_by, id, amount, currency, project_id
+)
+INSERT INTO public.audit_events(tenant_id,actor_user_id,event_type,target_type,target_id,details)
+SELECT tenant_id,created_by,'finance.opening_balance_migrated','finance_entry',id::text,
+       jsonb_build_object('amount',amount,'currency',currency,'projectId',project_id)
+  FROM carried;
