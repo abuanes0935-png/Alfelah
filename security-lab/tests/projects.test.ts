@@ -69,7 +69,7 @@ describe("project financial safeguards", () => {
     expect(response.json().project.budget).toBe(7000);
     const call = db.query.mock.calls.filter(([sql]) => String(sql).includes("WITH updated AS (UPDATE public.projects SET")).at(-1);
     expect(call?.[1]?.[14]).toBe(true);
-    expect(call?.[1]?.[13]).toBe(JSON.stringify(["budget", "amountPaid"]));
+    expect(call?.[1]?.[13]).toBe(JSON.stringify(["serviceType", "description", "status", "budget", "amountPaid", "currency"]));
   });
 
   it("restores status without changing budget, paid amount, or currency", async () => {
