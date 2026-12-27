@@ -6,6 +6,7 @@ import { config } from "./config.js";
 import { registerAuthRoutes, type NeonTokenVerifier, verifyNeonAccessToken } from "./auth.js";
 import type { SqlExecutor } from "./sessions.js";
 import { registerClientRoutes } from "./clients.js";
+import { registerMemberRoutes } from "./members.js";
 
 export async function buildApp(
   db?: SqlExecutor,
@@ -75,6 +76,7 @@ export async function buildApp(
 
   await registerAuthRoutes(app, db, tokenVerifier);
   await registerClientRoutes(app, db, tokenVerifier);
+  await registerMemberRoutes(app, db, tokenVerifier);
 
   app.setNotFoundHandler(async (_request, reply) => {
     return reply.code(404).send({ error: "Not Found" });
