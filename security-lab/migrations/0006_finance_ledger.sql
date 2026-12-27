@@ -15,7 +15,6 @@ CREATE TABLE IF NOT EXISTS public.finance_entries (
   occurred_on date NOT NULL DEFAULT CURRENT_DATE,
   created_by uuid NOT NULL REFERENCES public.users(id) ON DELETE RESTRICT,
   created_at timestamptz NOT NULL DEFAULT now(),
-  CHECK (entry_type <> 'expense' OR project_id IS NULL OR project_id IS NOT NULL)
 );
 CREATE INDEX IF NOT EXISTS finance_entries_tenant_date_idx
   ON public.finance_entries(tenant_id, occurred_on DESC, created_at DESC);
