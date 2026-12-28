@@ -454,7 +454,7 @@ a{color:#6B21A8}
 </style>
 </head>
 <body>
-<header class="top"><div class="brand">AL-FELAH <small>DIGITAL STUDIO</small></div><div class="top-actions"><a href="/">Public website</a><button id="signOut" type="button">Sign out</button></div></header>
+<header class="top"><div class="brand">AL-FELAH <small>DIGITAL STUDIO</small></div><div class="top-actions"><a href="/">Public website</a><button id="installStudioApp" type="button">Install App</button><button id="signOut" type="button">Sign out</button></div></header>
 <main class="shell">
   <section class="stats" aria-label="Client summary">
     <button class="stat stat-action" type="button" data-stat="all" aria-controls="statDetails" aria-expanded="false"><span>Total clients</span><strong id="totalClients">—</strong><small>Tap to view client details</small></button>
@@ -776,6 +776,8 @@ start();
 
 <script>
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(error=>console.warn("App offline support unavailable",error)))}
+let studioInstallPrompt=null;const studioInstallButton=document.getElementById("installStudioApp");if(studioInstallButton){window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();studioInstallPrompt=event;studioInstallButton.hidden=false});studioInstallButton.addEventListener("click",async()=>{if(studioInstallPrompt){studioInstallPrompt.prompt();await studioInstallPrompt.userChoice;studioInstallPrompt=null}else{alert("To install Al-Felah Studio: open your browser menu (⋮), then choose Install app or Add to Home screen.")}});if(window.matchMedia("(display-mode: standalone)").matches)studioInstallButton.hidden=true}
+
 
 </script>
 </body></html>
