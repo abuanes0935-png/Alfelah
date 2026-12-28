@@ -1,0 +1,28 @@
+{
+  "id": "/",
+  "name": "Al-Felah Digital Studio",
+  "short_name": "Al-Felah",
+  "description": "Al-Felah Digital Studio — websites, apps, AI and business systems.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "background_color": "#FBF9FD",
+  "theme_color": "#160433",
+  "categories": [
+    "business",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
