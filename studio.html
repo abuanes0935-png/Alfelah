@@ -443,7 +443,9 @@ a{color:#6B21A8}
     </div>
   </section>
   <section id="teamPanel" class="panel hidden">
-    <div class="panel-head"><h2>Team Access</h2><button id="refreshMembers" class="btn alt" type="button">Refresh</button></div>
+    <div class="panel-head"><h2>Team Access</h2><button id="toggleTeamContent" class="btn alt" type="button" aria-expanded="false">Manage team ＋</button></div>
+    <div id="teamContent" hidden>
+    <div style="display:flex;justify-content:flex-end;margin:0 0 8px"><button id="refreshMembers" class="btn alt" type="button">Refresh</button></div>
     <p class="sub">Add an existing verified Al-Felah account to this workspace and manage its role. New members must create an account and verify their email before you can assign access.</p>
     <form id="memberForm" class="member-form">
       <div class="form-row"><label for="memberEmail">Member email address</label><input id="memberEmail" class="field" type="email" required maxlength="254" placeholder="name@example.com"></div>
@@ -453,6 +455,7 @@ a{color:#6B21A8}
     <div id="memberFormMessage" class="message" role="status"></div>
     <div class="table-wrap"><table><thead><tr><th>Member</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead><tbody id="memberRows"><tr><td colspan="5" class="empty">Load team members…</td></tr></tbody></table></div>
     <div id="memberListMessage" class="message" role="status"></div>
+    </div>
   </section>
   <section id="editor" class="panel hidden">
     <div class="panel-head"><h2 id="editorTitle">Add client</h2><button id="closeEditor" class="btn alt" type="button">Close</button></div>
@@ -603,7 +606,7 @@ $("financeTypeFilter").addEventListener("change",loadFinance);$("financeCurrency
 $("financeProject").addEventListener("change",()=>{const selected=projects.find(p=>p.id===$("financeProject").value);if(selected){$("financeClient").value=selected.clientId;$("financeCurrency").value=selected.currency}});
 $("financeEntryType").addEventListener("change",()=>{if($("financeEntryType").value==="expense")$("financeProject").value=""});
 $("financeForm").addEventListener("submit",async event=>{event.preventDefault();if(!canWriteFinance)return;const button=$("saveFinanceEntry");button.disabled=true;message("financeFormMessage","Saving finance entry…");const payload={type:$("financeEntryType").value,category:$("financeCategory").value.trim(),description:$("financeDescription").value.trim(),amount:Number($("financeAmount").value),currency:$("financeCurrency").value,clientId:$("financeClient").value||null,projectId:$("financeProject").value||null,paymentMethod:$("financeMethod").value.trim(),reference:$("financeReference").value.trim(),occurredOn:$("financeDate").value||undefined};try{await api("/finance/entries",{method:"POST",body:JSON.stringify(payload)});setFinanceEditor(false);await loadProjects();await loadFinance();showNotice("Finance entry saved successfully.")}catch(error){message("financeFormMessage",error.message,true)}finally{button.disabled=false}});
-$("refreshMembers").addEventListener("click",loadMembers);$("newProject").addEventListener("click",()=>{if(canWrite){fillProjectClients();setProjectEditor(true)}});
+$("toggleTeamContent").addEventListener("click",()=>{const open=$("teamContent").hidden;$("teamContent").hidden=!open;$("toggleTeamContent").setAttribute("aria-expanded",String(open));$("toggleTeamContent").textContent=open?"Hide team −":"Manage team ＋"});$("refreshMembers").addEventListener("click",loadMembers);$("newProject").addEventListener("click",()=>{if(canWrite){fillProjectClients();setProjectEditor(true)}});
 $("closeProjectEditor").addEventListener("click",()=>setProjectEditor(false));$("cancelProjectEditor").addEventListener("click",()=>setProjectEditor(false));
 $("projectSearch").addEventListener("input",loadProjects);$("projectStatusFilter").addEventListener("change",loadProjects);$("showArchivedProjects").addEventListener("change",loadProjects);$("closeProjectDetails").addEventListener("click",()=>$("projectDetails").classList.add("hidden"));
 $("projectBudget").addEventListener("input",()=>{if(Number($("projectPaid").value)>Number($("projectBudget").value))message("projectFormMessage","The agreed budget cannot be lower than the amount already paid. Record payments in Finance Management.",true);else message("projectFormMessage","")});
