@@ -430,15 +430,35 @@ a{color:#6B21A8}
  .shell{padding-bottom:110px!important}
 }
 
+
+/* Interactive summary cards and their detail panel */
+.stat-action{width:100%;text-align:left;font:inherit;cursor:pointer;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+.stat-action:active{transform:scale(.98)}
+.stat-action:hover,.stat-action[aria-expanded="true"]{border-color:#B98ADE!important;box-shadow:0 8px 22px #6B21A81C!important}
+.stat-action:focus-visible{outline:3px solid #A855F7;outline-offset:3px}
+.stat-details{margin:12px 0 16px;padding:16px;border:1px solid #D8B4FE;border-radius:16px;background:linear-gradient(145deg,#fff,#F8F1FF);box-shadow:0 8px 22px #35105F0D}
+.stat-details-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.stat-details-head h2{margin:0;color:#160433;font-size:17px}
+.stat-details-content{display:grid;gap:8px}
+.stat-detail-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:11px 12px;border:1px solid #E9DDF3;border-radius:11px;background:#fff}
+.stat-detail-row strong{display:block;color:#35105F;font-size:13px}.stat-detail-row small{display:block;color:#756486;font-size:11px;overflow-wrap:anywhere}
+.stat-detail-tag{align-self:center;padding:4px 8px;border-radius:99px;background:#F3E8FF;color:#6B21A8;font-size:10px;font-weight:800}
+.stat-empty{padding:14px;color:#756486;text-align:center;font-size:12px}
+@media(max-width:480px){.stat-details{padding:12px}.stat-details-head h2{font-size:15px}}
+
 </style>
 </head>
 <body>
 <header class="top"><div class="brand">AL-FELAH <small>DIGITAL STUDIO</small></div><div class="top-actions"><a href="/">Public website</a><button id="signOut" type="button">Sign out</button></div></header>
 <main class="shell">
   <section class="stats" aria-label="Client summary">
-    <div class="stat"><span>Total clients</span><strong id="totalClients">—</strong><small>Visible in this workspace</small></div>
-    <div class="stat"><span>Active clients</span><strong id="activeClients">—</strong><small>Current relationships</small></div>
-    <div class="stat"><span>Industries</span><strong id="industryCount">—</strong><small>Represented in your client list</small></div>
+    <button class="stat stat-action" type="button" data-stat="all" aria-controls="statDetails" aria-expanded="false"><span>Total clients</span><strong id="totalClients">—</strong><small>Tap to view client details</small></button>
+    <button class="stat stat-action" type="button" data-stat="active" aria-controls="statDetails" aria-expanded="false"><span>Active clients</span><strong id="activeClients">—</strong><small>Tap to view active clients</small></button>
+    <button class="stat stat-action" type="button" data-stat="industries" aria-controls="statDetails" aria-expanded="false"><span>Industries</span><strong id="industryCount">—</strong><small>Tap to view industries</small></button>
+  </section>
+  <section id="statDetails" class="stat-details hidden" aria-live="polite">
+    <div class="stat-details-head"><h2 id="statDetailsTitle">Client details</h2><button type="button" id="closeStatDetails" class="btn alt">Close ×</button></div>
+    <div id="statDetailsContent" class="stat-details-content"></div>
   </section>
   <nav class="studio-shortcuts" aria-label="Workspace modules">
     <button type="button" data-module="clients" aria-controls="clientsPanel"><span class="studio-shortcut-icon">♙</span><span>Clients</span></button>
@@ -601,6 +621,21 @@ function showNotice(text){$("notice").textContent=text;$("notice").classList.rem
 async function getToken(){const result=await auth.token();const value=result?.data?.token||result?.token;if(!value)throw new Error("Your secure login has expired. Please sign in again.");return value}
 async function api(path,options={}){const headers={"Authorization":"Bearer "+token,"X-Tenant-ID":tenantId,"Content-Type":"application/json",...(options.headers||{})};const response=await fetch(API+path,{...options,headers,cache:"no-store"});if(response.status===401){location.replace("/auth.html");throw new Error("Please sign in again.")}const data=response.status===204?null:await response.json().catch(()=>({}));if(!response.ok)throw new Error(data?.error||"The request could not be completed.");return data}
 function setEditor(open){$("editor").classList.toggle("hidden",!open);if(!open){editingId=null;$("clientForm").reset();$("editorTitle").textContent="Add client";$("saveClient").textContent="Save client";message("formMessage","")}else $("clientName").focus()}
+
+function showStatDetails(kind){
+ const box=$("statDetails"),content=$("statDetailsContent");content.replaceChildren();
+ document.querySelectorAll(".stat-action").forEach(button=>button.setAttribute("aria-expanded",String(button.dataset.stat===kind)));
+ let title="",items=[];
+ if(kind==="all"){title="All clients";items=clients.map(client=>({name:client.name,sub:[client.contactName,client.email,client.phone,client.industry].filter(Boolean).join(" · "),tag:client.status||"—"}))}
+ else if(kind==="active"){title="Active clients";items=clients.filter(client=>client.status==="active").map(client=>({name:client.name,sub:[client.contactName,client.email,client.phone,client.industry].filter(Boolean).join(" · "),tag:"Active"}))}
+ else{title="Industries";const groups=new Map();clients.filter(client=>client.industry).forEach(client=>groups.set(client.industry,(groups.get(client.industry)||0)+1));title="Industries";items=[...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([name,count])=>({name,sub:count+" client"+(count===1?"":"s"),tag:"Industry"}))}
+ $("statDetailsTitle").textContent=title;
+ if(!items.length){const empty=document.createElement("div");empty.className="stat-empty";empty.textContent="No records to display.";content.append(empty)}
+ for(const item of items){const row=document.createElement("div");row.className="stat-detail-row";const info=document.createElement("div"),name=document.createElement("strong"),sub=document.createElement("small"),tag=document.createElement("span");name.textContent=item.name;sub.textContent=item.sub||"No additional details";info.append(name,sub);tag.className="stat-detail-tag";tag.textContent=item.tag;row.append(info,tag);content.append(row)}
+ box.classList.remove("hidden");box.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+document.querySelectorAll(".stat-action").forEach(button=>button.addEventListener("click",()=>showStatDetails(button.dataset.stat)));
+$("closeStatDetails").addEventListener("click",()=>{$("statDetails").classList.add("hidden");document.querySelectorAll(".stat-action").forEach(button=>button.setAttribute("aria-expanded","false"))});
 function render(){const q=$("search").value.trim().toLowerCase();const shown=clients.filter(c=>(c.name+" "+(c.contactName||"")+" "+(c.email||"")).toLowerCase().includes(q));$("totalClients").textContent=clients.length;$("activeClients").textContent=clients.filter(c=>c.status==="active").length;$("industryCount").textContent=new Set(clients.map(c=>c.industry).filter(Boolean)).size;const body=$("clientRows");body.replaceChildren();if(!shown.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=7;td.className="empty";td.textContent=clients.length?"No matching clients.":"No clients yet. Add your first client to begin.";tr.append(td);body.append(tr);return}for(const c of shown){const tr=document.createElement("tr");const values=[c.name,c.contactName||"—",c.email||"—",c.phone||"—",c.industry||"—"];for(const value of values){const td=document.createElement("td");td.textContent=value;tr.append(td)}const status=document.createElement("td"),pill=document.createElement("span");pill.className="status";pill.textContent=c.status;status.append(pill);tr.append(status);const actions=document.createElement("td"),wrap=document.createElement("div");wrap.className="row-actions";const details=document.createElement("button");details.className="btn alt";details.textContent="Details";details.type="button";details.addEventListener("click",()=>viewClient(c));wrap.append(details);if(canWrite){const edit=document.createElement("button");edit.className="btn alt";edit.textContent="Edit";edit.type="button";edit.addEventListener("click",()=>editClient(c));const archive=document.createElement("button");archive.className="btn danger";archive.textContent="Archive";archive.type="button";archive.addEventListener("click",()=>archiveClient(c));wrap.append(edit,archive)}actions.append(wrap);tr.append(actions);body.append(tr)}}
 function renderMembers(){
  const body=$("memberRows");body.replaceChildren();
