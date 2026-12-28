@@ -383,36 +383,51 @@ a{color:#6B21A8}
 @media(max-width:390px){.studio-shortcuts{gap:5px;padding:7px}.studio-shortcuts button{min-height:73px;font-size:11px}.studio-shortcut-icon{width:34px;height:34px}}
 
 
-/* Fixed four-item workspace dock: keep it at the viewport edge, outside transformed content wrappers. */
+/* App-style bottom navigation: prominent touch targets with icon and label */
 .studio-shortcuts{
  position:fixed!important;inset:auto 0 calc(env(safe-area-inset-bottom,0px) + 8px) 0!important;
  z-index:10000;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
- align-items:center;justify-items:stretch;gap:4px;
- width:100vw!important;max-width:none!important;margin:0!important;padding:4px 8px!important;
+ align-items:center;justify-items:stretch;gap:7px;
+ width:100vw!important;max-width:none!important;margin:0!important;padding:7px 9px!important;
  box-sizing:border-box;border:0!important;border-radius:0!important;
- background:transparent!important;backdrop-filter:none!important;box-shadow:none!important;
+ background:linear-gradient(180deg,rgba(250,247,255,.94),rgba(238,226,250,.98))!important;
+ backdrop-filter:blur(16px);box-shadow:0 -8px 24px rgba(54,16,91,.12)!important;
 }
 .studio-shortcuts button{
- display:grid!important;grid-template-columns:1fr;place-items:center;
- width:100%!important;min-width:0!important;min-height:50px!important;
- margin:0!important;padding:6px 2px!important;border:0!important;border-radius:12px!important;
- color:#756486;background:transparent!important;font-size:0!important;cursor:pointer;
- box-shadow:none!important;touch-action:manipulation;
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ gap:6px!important;width:100%!important;min-width:0!important;min-height:72px!important;
+ margin:0!important;padding:8px 3px!important;border:1px solid #D8B4FE!important;border-radius:17px!important;
+ color:#4C1D95!important;background:linear-gradient(155deg,#fff,#F3E8FF)!important;
+ font:750 11px/1.1 Inter,system-ui,sans-serif!important;cursor:pointer;
+ box-shadow:0 4px 12px rgba(76,29,149,.12)!important;touch-action:manipulation;
+ transition:transform .18s ease,box-shadow .18s ease,background .18s ease;
 }
-.studio-shortcuts button:hover{background:#F3E8FF!important;color:#6B21A8}
-.studio-shortcuts button:focus-visible{outline:2px solid #A855F7;outline-offset:2px}
+.studio-shortcuts button:active{transform:scale(.96)}
+.studio-shortcuts button:hover{background:linear-gradient(155deg,#fff,#E9D5FF)!important}
+.studio-shortcuts button:focus-visible{outline:3px solid #A855F7;outline-offset:2px}
 .studio-shortcuts button[aria-expanded="true"]{
- color:#fff;background:linear-gradient(135deg,#6B21A8,#3B0D7A)!important;
- box-shadow:0 5px 14px #6B21A83B!important;
+ color:#fff!important;border-color:#6B21A8!important;
+ background:linear-gradient(145deg,#7E22CE,#3B0D7A)!important;
+ box-shadow:0 6px 16px rgba(76,29,149,.30)!important;
 }
-.studio-shortcut-icon{display:grid;place-items:center;width:100%;font-size:23px!important;line-height:1;background:transparent!important;pointer-events:none}
-.shell{padding-bottom:100px!important}
-@media(min-width:900px){.studio-shortcuts{bottom:8px!important}.studio-shortcuts button{min-height:50px!important}}
+.studio-shortcut-icon{
+ display:grid!important;place-items:center;width:34px!important;height:34px!important;
+ border-radius:11px;background:#E9D5FF!important;color:#6B21A8!important;
+ font-size:24px!important;line-height:1;pointer-events:none;
+}
+.studio-shortcuts button[aria-expanded="true"] .studio-shortcut-icon{background:#FFFFFF24!important;color:#fff!important}
+.workspace-switcher{
+ position:relative;display:block;width:100%;max-width:1240px;margin:14px auto 10px;
+ padding:10px 14px;border:1px solid #D8B4FE;border-radius:13px;
+ background:#fff;color:#35105F;font-size:13px;
+}
+.shell{padding-bottom:116px!important}
 @media(max-width:480px){
- .studio-shortcuts{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px;padding:3px 6px!important}
- .studio-shortcuts button{min-height:46px!important;border-radius:10px!important}
- .studio-shortcut-icon{font-size:21px!important}
- .shell{padding-bottom:100px!important}
+ .studio-shortcuts{gap:5px;padding:6px 7px!important}
+ .studio-shortcuts button{min-height:68px!important;padding:7px 2px!important;border-radius:14px!important;font-size:10px!important}
+ .studio-shortcut-icon{width:32px!important;height:32px!important;font-size:23px!important}
+ .workspace-switcher{margin:8px 0 10px;width:100%}
+ .shell{padding-bottom:110px!important}
 }
 
 </style>
@@ -572,7 +587,7 @@ a{color:#6B21A8}
       <div id="formMessage" class="message" role="status"></div>
     </form>
   </section>
-  <section class="heading"><div><div class="eyebrow">Private workspace</div><h1>Studio Dashboard</h1><p>Manage client relationships and keep your project pipeline organized.</p></div><select id="tenantSelect" class="tenant-select" aria-label="Workspace"></select></section>
+  <select id="tenantSelect" class="tenant-select workspace-switcher" aria-label="Workspace"></select>
   <div class="footer">Al-Felah Digital Studio · Secure workspace</div>
 </main>
 <script type="module">
