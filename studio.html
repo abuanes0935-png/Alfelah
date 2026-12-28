@@ -327,6 +327,31 @@ a{color:#6B21A8}
  .studio-shortcuts a{font-size:8px}
 }
 
+
+/* Refined mobile dashboard finish */
+@media(max-width:700px){
+  .stats{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}
+  .stats .stat:last-child{grid-column:auto!important}
+  .stat{min-height:108px;display:flex;flex-direction:column;justify-content:space-between;padding:11px 8px!important}
+  .stat span{font-size:9px!important;min-height:22px}
+  .stat strong{font-size:clamp(17px,5vw,22px)!important;line-height:1.15}
+  .stat small{font-size:8px!important;line-height:1.25}
+  .heading{padding:19px 16px!important;background:radial-gradient(circle at 95% 5%,#C084FC66,transparent 34%),linear-gradient(125deg,#160433,#4C1D95 65%,#7E22CE)!important}
+  .studio-shortcuts{box-shadow:0 8px 22px #4C1D9518!important}
+  #clientsPanel,#projectsPanel,#financePanel,#teamPanel{padding:12px!important;border-radius:16px!important;background:linear-gradient(145deg,#fff 0%,#FCF9FF 100%)!important;box-shadow:0 8px 24px #35105F0D!important}
+  #clientsPanel>.panel-head,#projectsPanel>.panel-head,#financePanel>.panel-head,#teamPanel>.panel-head{align-items:center;min-height:43px;padding:2px 2px 10px!important}
+  #clientsPanel>.panel-head h2,#projectsPanel>.panel-head h2,#financePanel>.panel-head h2,#teamPanel>.panel-head h2{font-size:15px!important;line-height:1.25;max-width:58%}
+  #clientsPanel>.panel-head .btn,#projectsPanel>.panel-head .btn,#financePanel>.panel-head .btn,#teamPanel>.panel-head .btn{font-size:10px!important;padding:9px 11px!important;border-radius:10px!important;background:linear-gradient(135deg,#F3E8FF,#E9D5FF)!important;border-color:#D8B4FE!important;color:#4C1D95!important;box-shadow:0 3px 10px #6B21A812!important}
+  .shell{padding-bottom:20px}
+}
+@media(max-width:380px){
+  .stats{gap:5px!important}
+  .stat{min-height:104px;padding:9px 6px!important}
+  .stat span{font-size:8px!important}
+  .stat small{font-size:7px!important}
+  #clientsPanel>.panel-head h2,#projectsPanel>.panel-head h2,#financePanel>.panel-head h2,#teamPanel>.panel-head h2{font-size:13px!important}
+}
+
 </style>
 </head>
 <body>
@@ -420,7 +445,8 @@ a{color:#6B21A8}
       </section>
     </div>
   </section>
-  <section id="projectDetails" class="panel hidden" aria-live="polite"><div class="panel-head"><h2 id="projectDetailTitle">Project details</h2><button id="closeProjectDetails" class="btn alt" type="button">Close details</button></div><div class="form-grid"><div class="form-row"><label>Client</label><div id="projectDetailClient" class="field"></div></div><div class="form-row"><label>Service</label><div id="projectDetailService" class="field"></div></div><div class="form-row"><label>Stage</label><div id="projectDetailStage" class="field"></div></div><div class="form-row"><label>Agreed budget</label><div id="projectDetailBudget" class="field"></div></div><div class="form-row"><label>Paid</label><div id="projectDetailPaid" class="field"></div></div><div class="form-row"><label>Remaining balance</label><div id="projectDetailBalance" class="field"></div></div><div class="form-row"><label>Target delivery</label><div id="projectDetailDue" class="field"></div></div><div class="form-row"><label>Last updated</label><div id="projectDetailUpdated" class="field"></div></div><div class="form-row full"><label>Scope / delivery notes</label><div id="projectDetailDescription" class="field" style="white-space:pre-wrap;min-height:72px"></div></div></div></section>\n  <section id="projectEditor" class="panel hidden">
+  <section id="projectDetails" class="panel hidden" aria-live="polite"><div class="panel-head"><h2 id="projectDetailTitle">Project details</h2><button id="closeProjectDetails" class="btn alt" type="button">Close details</button></div><div class="form-grid"><div class="form-row"><label>Client</label><div id="projectDetailClient" class="field"></div></div><div class="form-row"><label>Service</label><div id="projectDetailService" class="field"></div></div><div class="form-row"><label>Stage</label><div id="projectDetailStage" class="field"></div></div><div class="form-row"><label>Agreed budget</label><div id="projectDetailBudget" class="field"></div></div><div class="form-row"><label>Paid</label><div id="projectDetailPaid" class="field"></div></div><div class="form-row"><label>Remaining balance</label><div id="projectDetailBalance" class="field"></div></div><div class="form-row"><label>Target delivery</label><div id="projectDetailDue" class="field"></div></div><div class="form-row"><label>Last updated</label><div id="projectDetailUpdated" class="field"></div></div><div class="form-row full"><label>Scope / delivery notes</label><div id="projectDetailDescription" class="field" style="white-space:pre-wrap;min-height:72px"></div></div></div></section>
+  <section id="projectEditor" class="panel hidden">
     <div class="panel-head"><h2 id="projectEditorTitle">Add project</h2><button id="closeProjectEditor" class="btn alt" type="button">Close</button></div>
     <form id="projectForm">
       <div class="form-grid">
