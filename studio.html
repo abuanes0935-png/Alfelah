@@ -228,6 +228,45 @@ a{color:#6B21A8}
 }
 @media(max-width:360px){.finance-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.finance-quick-item{min-height:60px}}
 
+
+/* Unified CBE-inspired workspace layout for every Studio module */
+.studio-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:12px 0 15px;padding:10px;border:1px solid #E9DDF3;border-radius:16px;background:linear-gradient(110deg,#F8F1FF,#F1E7FC)}
+.studio-shortcuts a{display:flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:8px 10px;border:1px solid #E9DDF3;border-radius:12px;background:linear-gradient(145deg,#fff,#FBF8FE);color:#35105F;text-decoration:none;font-size:12px;font-weight:800;box-shadow:0 4px 12px #16043308}
+.studio-shortcuts a:hover{border-color:#C9A5EA;background:#FDFBFF;transform:translateY(-1px)}
+.studio-shortcut-icon{width:29px;height:29px;display:grid;place-items:center;border-radius:9px;background:#F3E8FF;color:#6B21A8;font-size:17px}
+#clientsPanel,#projectsPanel,#teamPanel{padding:14px;border-radius:18px;background:linear-gradient(150deg,#fff,#FBF8FE)!important;border-color:#E9DDF3!important;box-shadow:0 7px 22px #1604330A!important}
+#clientsPanel>.panel-head,#projectsPanel>.panel-head,#teamPanel>.panel-head{padding:12px 14px;margin:-2px -2px 10px;border:1px solid #E9DDF3;border-radius:13px;background:linear-gradient(105deg,#F8F1FF,#F1E7FC)}
+#clientsPanel>.panel-head h2,#projectsPanel>.panel-head h2,#teamPanel>.panel-head h2{font-size:16px;letter-spacing:-.2px}
+#clientsPanel>.sub,#projectsPanel>.sub,#teamPanel>.sub{margin:3px 2px 9px;font-size:11px}
+#clientsPanel .toolbar,#projectsPanel .toolbar{margin:8px 0;gap:7px}
+#clientsPanel .field,#projectsPanel .field,#teamPanel .field{padding:9px 10px;border-radius:10px;background:#fff}
+#clientsPanel .table-wrap,#projectsPanel .table-wrap,#teamPanel .table-wrap{border:1px solid #E9DDF3;border-radius:12px;background:#fff}
+#clientsPanel table,#projectsPanel table,#teamPanel table{font-size:12px}
+#clientsPanel th,#projectsPanel th,#teamPanel th{padding:10px 9px;font-size:10px}
+#clientsPanel td,#projectsPanel td,#teamPanel td{padding:10px 9px}
+#clientsPanel .row-actions,#projectsPanel .row-actions,#teamPanel .row-actions{flex-wrap:wrap}
+#teamPanel .member-form{padding:11px;border:1px solid #E9DDF3;border-radius:12px;background:#FCFAFE;margin:9px 0}
+#teamPanel .member-form .btn{min-height:39px}
+#clientDetails,#projectDetails,#editor,#projectEditor{border:1px solid #D8B4FE!important;background:linear-gradient(145deg,#fff,#FBF8FE)!important}
+#clientDetails>.panel-head,#projectDetails>.panel-head,#editor>.panel-head,#projectEditor>.panel-head{padding-bottom:10px;border-bottom:1px solid #E9DDF3;margin-bottom:12px}
+#clientDetails .field,#projectDetails .field{background:#F9F5FC}
+@media(max-width:700px){
+ .studio-shortcuts{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:7px;margin:9px 0 11px;border-radius:13px}
+ .studio-shortcuts a{flex-direction:column;gap:4px;min-height:61px;padding:6px 2px;font-size:9px;border-radius:10px}
+ .studio-shortcut-icon{width:27px;height:27px;font-size:15px}
+ #clientsPanel,#projectsPanel,#teamPanel{padding:10px;border-radius:14px}
+ #clientsPanel>.panel-head,#projectsPanel>.panel-head,#teamPanel>.panel-head{padding:9px;margin:0 0 8px;gap:6px}
+ #clientsPanel>.panel-head h2,#projectsPanel>.panel-head h2,#teamPanel>.panel-head h2{font-size:14px}
+ #clientsPanel>.panel-head .btn,#projectsPanel>.panel-head .btn,#teamPanel>.panel-head .btn{padding:7px 9px;font-size:10px;white-space:nowrap}
+ #clientsPanel .toolbar,#projectsPanel .toolbar{margin:7px 0}
+ #clientsPanel .toolbar .field,#projectsPanel .toolbar .field{min-width:0;width:100%;padding:8px;font-size:11px}
+ #projectsPanel .toolbar label{font-size:10px}
+ #clientsPanel th,#projectsPanel th,#teamPanel th{padding:8px 7px;font-size:9px}
+ #clientsPanel td,#projectsPanel td,#teamPanel td{padding:8px 7px;font-size:10px}
+ #teamPanel .member-form{padding:9px;gap:7px}
+}
+@media(max-width:360px){.studio-shortcuts a{font-size:8px}.studio-shortcut-icon{width:24px;height:24px}}
+
 </style>
 </head>
 <body>
@@ -240,7 +279,13 @@ a{color:#6B21A8}
     <div class="stat"><span>Active clients</span><strong id="activeClients">—</strong><small>Current relationships</small></div>
     <div class="stat"><span>Industries</span><strong id="industryCount">—</strong><small>Represented in your client list</small></div>
   </section>
-  <section class="panel">
+  <nav class="studio-shortcuts" aria-label="Workspace quick access">
+    <a href="#clientsPanel"><span class="studio-shortcut-icon">♙</span><span>Clients</span></a>
+    <a href="#projectsPanel"><span class="studio-shortcut-icon">▣</span><span>Projects</span></a>
+    <a href="#financePanel"><span class="studio-shortcut-icon">↗</span><span>Finance</span></a>
+    <a href="#teamPanel"><span class="studio-shortcut-icon">♧</span><span>Team access</span></a>
+  </nav>
+  <section class="panel" id="clientsPanel">
     <div class="panel-head"><h2>Client Management</h2><button id="newClient" class="btn" type="button">+ Add client</button></div>
     <p class="sub">Search, add, update, and archive client records. Records are isolated by workspace.</p>
     <div class="toolbar"><input id="search" class="field" type="search" placeholder="Search by client, contact or email" aria-label="Search clients"></div>
