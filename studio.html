@@ -383,33 +383,34 @@ a{color:#6B21A8}
 @media(max-width:390px){.studio-shortcuts{gap:5px;padding:7px}.studio-shortcuts button{min-height:73px;font-size:11px}.studio-shortcut-icon{width:34px;height:34px}}
 
 
-/* Bottom app navigation — compact icon-only workspace switcher */
+/* Bottom app navigation — transparent icon-only controls */
 .studio-shortcuts{
- position:fixed!important;left:0;right:0;bottom:0!important;
+ position:fixed!important;left:0;right:0;bottom:-5px!important;
  transform:none;z-index:1000;display:flex!important;align-items:center;justify-content:space-around;
  width:100%;max-width:none;gap:5px;padding:7px 10px calc(7px + env(safe-area-inset-bottom));
- border:1px solid #D8B4FE;border-bottom:0;border-radius:18px 18px 0 0;
- background:rgba(255,255,255,.97);backdrop-filter:blur(18px);
- box-shadow:0 -6px 24px #16043318;
+ border:0!important;border-radius:0!important;
+ background:transparent!important;backdrop-filter:none!important;
+ box-shadow:none!important;
 }
 .studio-shortcuts button{
  flex:1;min-width:0;display:grid;place-items:center;gap:0;
  min-height:48px;padding:7px 5px;border:0;border-radius:15px;
- color:#756486;background:transparent;font-size:0;cursor:pointer;
+ color:#756486;background:transparent!important;font-size:0;cursor:pointer;
+ box-shadow:none!important;
  transition:background .18s ease,color .18s ease,transform .18s ease;
 }
-.studio-shortcuts button:hover{background:#F3E8FF;color:#6B21A8}
+.studio-shortcuts button:hover{background:#F3E8FF!important;color:#6B21A8}
 .studio-shortcuts button[aria-expanded="true"]{
- color:#fff;background:linear-gradient(135deg,#6B21A8,#3B0D7A);
- box-shadow:0 5px 14px #6B21A83B;
+ color:#fff;background:linear-gradient(135deg,#6B21A8,#3B0D7A)!important;
+ box-shadow:0 5px 14px #6B21A83B!important;
 }
-.studio-shortcut-icon{font-size:23px;line-height:1}
+.studio-shortcut-icon{font-size:23px;line-height:1;background:transparent!important}
 .shell{padding-bottom:100px}
 @media(min-width:900px){
  .studio-shortcuts button{min-height:50px}
 }
 @media(max-width:480px){
- .studio-shortcuts{width:100%;left:0;right:0;bottom:0!important;padding:6px 8px calc(6px + env(safe-area-inset-bottom));border-radius:16px 16px 0 0}
+ .studio-shortcuts{width:100%;left:0;right:0;bottom:-5px!important;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
  .studio-shortcuts button{min-height:45px;border-radius:10px}
  .studio-shortcut-icon{font-size:21px}
  .shell{padding-bottom:96px}
