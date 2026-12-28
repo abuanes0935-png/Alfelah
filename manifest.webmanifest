@@ -3,7 +3,7 @@
   "name": "Al-Felah Digital Studio",
   "short_name": "Al-Felah",
   "description": "Al-Felah Digital Studio — websites, apps, AI and business systems.",
-  "start_url": "/",
+  "start_url": "/studio.html",
   "scope": "/",
   "display": "standalone",
   "display_override": [
