@@ -300,7 +300,7 @@ async function loadFinance(){
  if(!canReadFinance){$("financePanel").classList.add("hidden");return}
  $("financePanel").classList.remove("hidden");message("financeListMessage","Loading finance records…");
  try{
-  const [summary,ledger,audit]=await Promise.all([api("/finance/summary"),api("/finance/entries"),api("/finance/audit?"+(()=>{const params=new URLSearchParams();if($("financeReportFrom").value)params.set("from",$("financeReportFrom").value);if($("financeReportTo").value)params.set("to",$("financeReportTo").value);if($("financeSearch").value.trim())params.set("q",$("financeSearch").value.trim());return params.toString()})())]);
+  const [summary,ledger,audit]=await Promise.all([api("/finance/summary"),api("/finance/entries?"+(()=>{const params=new URLSearchParams();if($("financeReportFrom").value)params.set("from",$("financeReportFrom").value);if($("financeReportTo").value)params.set("to",$("financeReportTo").value);if($("financeSearch").value.trim())params.set("q",$("financeSearch").value.trim());return params.toString()})()),api("/finance/audit?"+(()=>{const params=new URLSearchParams();if($("financeSearch").value.trim())params.set("q",$("financeSearch").value.trim());return params.toString()})())]);
   const ledgerCandidates=[ledger?.entries,ledger?.data?.entries,ledger?.result?.entries,ledger?.data?.result?.entries,Array.isArray(ledger)?ledger:null];
   financeEntries=ledgerCandidates.find(Array.isArray)||[];
   const auditCandidates=[audit?.events,audit?.data?.events,audit?.result?.events,audit?.data?.result?.events,Array.isArray(audit)?audit:null];
