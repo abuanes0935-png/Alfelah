@@ -383,22 +383,21 @@ a{color:#6B21A8}
 @media(max-width:390px){.studio-shortcuts{gap:5px;padding:7px}.studio-shortcuts button{min-height:73px;font-size:11px}.studio-shortcut-icon{width:34px;height:34px}}
 
 
-/* Bottom app navigation — horizontal, functional icon controls above phone system navigation */
+/* Fixed four-item workspace dock: keep it at the viewport edge, outside transformed content wrappers. */
 .studio-shortcuts{
- position:fixed!important;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 18px)!important;
- transform:none;z-index:1000;display:flex!important;flex-direction:row!important;
- align-items:center;justify-content:space-around;flex-wrap:nowrap!important;
- width:100%;max-width:none;gap:5px;padding:4px 10px;
- border:0!important;border-radius:0!important;
- background:transparent!important;backdrop-filter:none!important;
- box-shadow:none!important;
+ position:fixed!important;inset:auto 0 calc(env(safe-area-inset-bottom,0px) + 8px) 0!important;
+ z-index:10000;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ align-items:center;justify-items:stretch;gap:4px;
+ width:100vw!important;max-width:none!important;margin:0!important;padding:4px 8px!important;
+ box-sizing:border-box;border:0!important;border-radius:0!important;
+ background:transparent!important;backdrop-filter:none!important;box-shadow:none!important;
 }
 .studio-shortcuts button{
- flex:1 1 0;min-width:0;display:grid;place-items:center;gap:0;
- min-height:50px;padding:7px 5px;border:0;border-radius:15px;
- color:#756486;background:transparent!important;font-size:0;cursor:pointer;
+ display:grid!important;grid-template-columns:1fr;place-items:center;
+ width:100%!important;min-width:0!important;min-height:50px!important;
+ margin:0!important;padding:6px 2px!important;border:0!important;border-radius:12px!important;
+ color:#756486;background:transparent!important;font-size:0!important;cursor:pointer;
  box-shadow:none!important;touch-action:manipulation;
- transition:background .18s ease,color .18s ease,transform .18s ease;
 }
 .studio-shortcuts button:hover{background:#F3E8FF!important;color:#6B21A8}
 .studio-shortcuts button:focus-visible{outline:2px solid #A855F7;outline-offset:2px}
@@ -406,17 +405,14 @@ a{color:#6B21A8}
  color:#fff;background:linear-gradient(135deg,#6B21A8,#3B0D7A)!important;
  box-shadow:0 5px 14px #6B21A83B!important;
 }
-.studio-shortcut-icon{font-size:23px;line-height:1;background:transparent!important;pointer-events:none}
-.shell{padding-bottom:120px}
-@media(min-width:900px){
- .studio-shortcuts{bottom:18px!important}
- .studio-shortcuts button{min-height:50px}
-}
+.studio-shortcut-icon{display:grid;place-items:center;width:100%;font-size:23px!important;line-height:1;background:transparent!important;pointer-events:none}
+.shell{padding-bottom:100px!important}
+@media(min-width:900px){.studio-shortcuts{bottom:8px!important}.studio-shortcuts button{min-height:50px!important}}
 @media(max-width:480px){
- .studio-shortcuts{width:100%;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 18px)!important;padding:4px 8px}
- .studio-shortcuts button{min-height:48px;border-radius:10px}
- .studio-shortcut-icon{font-size:21px}
- .shell{padding-bottom:112px}
+ .studio-shortcuts{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px;padding:3px 6px!important}
+ .studio-shortcuts button{min-height:46px!important;border-radius:10px!important}
+ .studio-shortcut-icon{font-size:21px!important}
+ .shell{padding-bottom:100px!important}
 }
 
 </style>
@@ -710,7 +706,7 @@ $("financeTypeFilter").addEventListener("change",loadFinance);$("financeCurrency
 $("financeProject").addEventListener("change",()=>{const selected=projects.find(p=>p.id===$("financeProject").value);if(selected){$("financeClient").value=selected.clientId;$("financeCurrency").value=selected.currency}});
 $("financeEntryType").addEventListener("change",()=>{if($("financeEntryType").value==="expense")$("financeProject").value=""});
 $("financeForm").addEventListener("submit",async event=>{event.preventDefault();if(!canWriteFinance)return;const button=$("saveFinanceEntry");button.disabled=true;message("financeFormMessage","Saving finance entry…");const payload={type:$("financeEntryType").value,category:$("financeCategory").value.trim(),description:$("financeDescription").value.trim(),amount:Number($("financeAmount").value),currency:$("financeCurrency").value,clientId:$("financeClient").value||null,projectId:$("financeProject").value||null,paymentMethod:$("financeMethod").value.trim(),reference:$("financeReference").value.trim(),occurredOn:$("financeDate").value||undefined};try{await api("/finance/entries",{method:"POST",body:JSON.stringify(payload)});setFinanceEditor(false);await loadProjects();await loadFinance();showNotice("Finance entry saved successfully.")}catch(error){message("financeFormMessage",error.message,true)}finally{button.disabled=false}});
-document.querySelectorAll(".studio-shortcuts [data-module]").forEach(button=>button.addEventListener("click",()=>{const key=button.dataset.module;const panels={clients:"clientsPanel",projects:"projectsPanel",finance:"financePanel",team:"teamPanel"};const contents={clients:"clientContent",projects:"projectContent",finance:"financeContent",team:"teamContent"};const target=$(panels[key]);const group=$("workspaceModuleGroup");const alreadyOpen=!group.classList.contains("hidden")&&!target.classList.contains("hidden");Object.values(panels).forEach(id=>$(id).classList.add("hidden"));document.querySelectorAll(".studio-shortcuts [data-module]").forEach(b=>b.setAttribute("aria-expanded","false"));if(alreadyOpen){group.classList.add("hidden");return}group.classList.remove("hidden");target.classList.remove("hidden");Object.entries(contents).forEach(([k,id])=>$(id).hidden=k!==key);button.setAttribute("aria-expanded","true");group.scrollIntoView({behavior:"smooth",block:"start"})}));$("toggleProjectContent").addEventListener("click",()=>{const open=$("projectContent").hidden;$("projectContent").hidden=!open;$("toggleProjectContent").setAttribute("aria-expanded",String(open));$("toggleProjectContent").textContent=open?"Hide projects −":"View projects ＋"});$("toggleFinanceContent").addEventListener("click",()=>{const open=$("financeContent").hidden;$("financeContent").hidden=!open;$("toggleFinanceContent").setAttribute("aria-expanded",String(open));$("toggleFinanceContent").textContent=open?"Hide finance −":"View finance ＋"});$("toggleClientContent").addEventListener("click",()=>{const open=$("clientContent").hidden;$("clientContent").hidden=!open;$("toggleClientContent").setAttribute("aria-expanded",String(open));$("toggleClientContent").textContent=open?"Hide clients −":"View clients ＋"});$("toggleTeamContent").addEventListener("click",()=>{const open=$("teamContent").hidden;$("teamContent").hidden=!open;$("toggleTeamContent").setAttribute("aria-expanded",String(open));$("toggleTeamContent").textContent=open?"Hide team −":"Manage team ＋"});$("refreshMembers").addEventListener("click",loadMembers);$("newProject").addEventListener("click",()=>{if(canWrite){fillProjectClients();setProjectEditor(true)}});
+const workspaceDock=document.querySelector(".studio-shortcuts");if(workspaceDock&&workspaceDock.parentElement!==document.body)document.body.appendChild(workspaceDock);document.querySelectorAll(".studio-shortcuts [data-module]").forEach(button=>button.addEventListener("click",()=>{const key=button.dataset.module;const panels={clients:"clientsPanel",projects:"projectsPanel",finance:"financePanel",team:"teamPanel"};const contents={clients:"clientContent",projects:"projectContent",finance:"financeContent",team:"teamContent"};const target=$(panels[key]);const group=$("workspaceModuleGroup");const alreadyOpen=!group.classList.contains("hidden")&&!target.classList.contains("hidden");Object.values(panels).forEach(id=>$(id).classList.add("hidden"));document.querySelectorAll(".studio-shortcuts [data-module]").forEach(b=>b.setAttribute("aria-expanded","false"));if(alreadyOpen){group.classList.add("hidden");return}group.classList.remove("hidden");target.classList.remove("hidden");Object.entries(contents).forEach(([k,id])=>$(id).hidden=k!==key);button.setAttribute("aria-expanded","true");group.scrollIntoView({behavior:"smooth",block:"start"})}));$("toggleProjectContent").addEventListener("click",()=>{const open=$("projectContent").hidden;$("projectContent").hidden=!open;$("toggleProjectContent").setAttribute("aria-expanded",String(open));$("toggleProjectContent").textContent=open?"Hide projects −":"View projects ＋"});$("toggleFinanceContent").addEventListener("click",()=>{const open=$("financeContent").hidden;$("financeContent").hidden=!open;$("toggleFinanceContent").setAttribute("aria-expanded",String(open));$("toggleFinanceContent").textContent=open?"Hide finance −":"View finance ＋"});$("toggleClientContent").addEventListener("click",()=>{const open=$("clientContent").hidden;$("clientContent").hidden=!open;$("toggleClientContent").setAttribute("aria-expanded",String(open));$("toggleClientContent").textContent=open?"Hide clients −":"View clients ＋"});$("toggleTeamContent").addEventListener("click",()=>{const open=$("teamContent").hidden;$("teamContent").hidden=!open;$("toggleTeamContent").setAttribute("aria-expanded",String(open));$("toggleTeamContent").textContent=open?"Hide team −":"Manage team ＋"});$("refreshMembers").addEventListener("click",loadMembers);$("newProject").addEventListener("click",()=>{if(canWrite){fillProjectClients();setProjectEditor(true)}});
 $("closeProjectEditor").addEventListener("click",()=>setProjectEditor(false));$("cancelProjectEditor").addEventListener("click",()=>setProjectEditor(false));
 $("projectSearch").addEventListener("input",loadProjects);$("projectStatusFilter").addEventListener("change",loadProjects);$("showArchivedProjects").addEventListener("change",loadProjects);$("closeProjectDetails").addEventListener("click",()=>$("projectDetails").classList.add("hidden"));
 $("projectBudget").addEventListener("input",()=>{if(Number($("projectPaid").value)>Number($("projectBudget").value))message("projectFormMessage","The agreed budget cannot be lower than the amount already paid. Record payments in Finance Management.",true);else message("projectFormMessage","")});
