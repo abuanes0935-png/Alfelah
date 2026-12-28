@@ -382,6 +382,40 @@ a{color:#6B21A8}
 .workspace-module-group>#teamPanel{grid-column:auto}
 @media(max-width:390px){.studio-shortcuts{gap:5px;padding:7px}.studio-shortcuts button{min-height:73px;font-size:11px}.studio-shortcut-icon{width:34px;height:34px}}
 
+
+/* Bottom app navigation — compact icon-only workspace switcher */
+.studio-shortcuts{
+ position:fixed!important;left:50%;bottom:max(12px,env(safe-area-inset-bottom))!important;
+ transform:translateX(-50%);z-index:1000;display:flex!important;align-items:center;justify-content:space-around;
+ width:min(440px,calc(100% - 28px));gap:6px;padding:8px;
+ border:1px solid #D8B4FE;border-radius:22px;
+ background:rgba(255,255,255,.94);backdrop-filter:blur(18px);
+ box-shadow:0 12px 36px #16043326,0 2px 8px #16043310;
+}
+.studio-shortcuts button{
+ flex:1;min-width:0;display:grid;place-items:center;gap:0;
+ min-height:48px;padding:7px 5px;border:0;border-radius:15px;
+ color:#756486;background:transparent;font-size:0;cursor:pointer;
+ transition:background .18s ease,color .18s ease,transform .18s ease;
+}
+.studio-shortcuts button:hover{background:#F3E8FF;color:#6B21A8}
+.studio-shortcuts button[aria-expanded="true"]{
+ color:#fff;background:linear-gradient(135deg,#6B21A8,#3B0D7A);
+ box-shadow:0 5px 14px #6B21A83B;
+}
+.studio-shortcut-icon{font-size:23px;line-height:1}
+.shell{padding-bottom:100px}
+@media(min-width:900px){
+ .studio-shortcuts{bottom:18px!important}
+ .studio-shortcuts button{min-height:50px}
+}
+@media(max-width:480px){
+ .studio-shortcuts{width:calc(100% - 22px);bottom:max(8px,env(safe-area-inset-bottom))!important;padding:6px;border-radius:19px}
+ .studio-shortcuts button{min-height:45px;border-radius:13px}
+ .studio-shortcut-icon{font-size:21px}
+ .shell{padding-bottom:88px}
+}
+
 </style>
 </head>
 <body>
