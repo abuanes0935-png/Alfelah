@@ -267,6 +267,66 @@ a{color:#6B21A8}
 }
 @media(max-width:360px){.studio-shortcuts a{font-size:8px}.studio-shortcut-icon{width:24px;height:24px}}
 
+
+/* Consolidated Studio dashboard: stronger hierarchy, consistent cards, mobile-first */
+.shell{max-width:1240px;margin:18px auto;padding:0 16px}
+.heading{position:relative;display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0 0 12px;padding:22px 24px;border:1px solid #4C1D95;border-radius:20px;background:radial-gradient(circle at 88% 12%,#A855F755,transparent 32%),linear-gradient(115deg,#160433 0%,#3B0D7A 58%,#6B21A8 100%);box-shadow:0 12px 28px #16043320}
+.heading .eyebrow{color:#D8B4FE!important;font-size:10px;letter-spacing:2px}
+.heading h1{color:#fff!important;font-size:clamp(23px,3.5vw,31px);margin:4px 0}
+.heading p{color:#E9D5FF;font-size:12px}
+.tenant-select{border:1px solid #FFFFFF55;background:#FFFFFF18;color:#fff;min-width:190px}
+.tenant-select option{color:#24113D;background:#fff}
+.stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 12px}
+.stat{position:relative;overflow:hidden;padding:13px 16px;border:1px solid #E5D5F2;border-radius:14px;background:linear-gradient(145deg,#fff,#F8F1FF)!important;box-shadow:0 5px 16px #1604330A!important}
+.stat:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(#A855F7,#4C1D95)}
+.stat span{font-size:10px;font-weight:750;letter-spacing:.3px;color:#756486}
+.stat strong{font-size:clamp(20px,3vw,26px);margin:1px 0;color:#35105F!important}
+.stat small{font-size:9px}
+.studio-shortcuts{position:sticky;top:0;z-index:20;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 13px;padding:8px;border:1px solid #D8B4FE;border-radius:15px;background:#F8F1FFEE;backdrop-filter:blur(12px);box-shadow:0 7px 20px #16043312}
+.studio-shortcuts a{min-height:52px;justify-content:flex-start;padding:8px 12px;border:1px solid #E5D5F2;border-radius:11px;background:#fff;color:#35105F;font-size:12px;box-shadow:0 3px 9px #16043308}
+.studio-shortcuts a:hover{background:#F3E8FF;border-color:#B98ADE}
+.studio-shortcut-icon{width:34px;height:34px;flex:0 0 34px;border-radius:10px;font-size:18px}
+#clientsPanel,#projectsPanel,#financePanel,#teamPanel{margin:0 0 13px;padding:16px;border:1px solid #E5D5F2!important;border-radius:17px;background:#fff!important;box-shadow:0 7px 22px #1604330B!important;scroll-margin-top:76px}
+#clientsPanel>.panel-head,#projectsPanel>.panel-head,#financePanel>.panel-head,#teamPanel>.panel-head{padding:0 0 11px;margin:0 0 8px;border:0;border-bottom:1px solid #EDE4F4;border-radius:0;background:transparent}
+#clientsPanel>.panel-head h2,#projectsPanel>.panel-head h2,#financePanel>.panel-head h2,#teamPanel>.panel-head h2{font-size:18px;font-weight:850;letter-spacing:-.35px;color:#160433!important}
+#clientsPanel>.panel-head h2:before,#projectsPanel>.panel-head h2:before,#financePanel>.panel-head h2:before,#teamPanel>.panel-head h2:before{content:"";display:inline-block;width:5px;height:19px;margin:0 9px -4px 0;border-radius:5px;background:linear-gradient(#A855F7,#4C1D95)}
+#clientsPanel>.sub,#projectsPanel>.sub,#financePanel>.sub,#teamPanel>.sub{margin:0 0 11px;color:#756486;font-size:11px}
+#clientsPanel .toolbar,#projectsPanel .toolbar{display:flex;align-items:center;gap:8px;margin:9px 0 11px}
+#clientsPanel .toolbar .field,#projectsPanel .toolbar .field{min-height:39px;border-radius:10px}
+#clientsPanel .table-wrap,#projectsPanel .table-wrap,#teamPanel .table-wrap{border:1px solid #E9DDF3;border-radius:12px;background:#fff}
+#clientsPanel th,#projectsPanel th,#teamPanel th{background:#F7F0FC!important;color:#6B21A8!important;font-size:10px}
+#clientsPanel td,#projectsPanel td,#teamPanel td{font-size:11px}
+#clientDetails,#projectDetails,#editor,#projectEditor{margin-top:10px;border-radius:14px!important;box-shadow:0 8px 22px #16043312}
+#teamPanel .member-form{border:1px solid #E9DDF3;border-radius:12px;background:#FCFAFE}
+.footer{padding:16px 0}
+@media(max-width:700px){
+ .shell{margin:10px auto;padding:0 9px}
+ .heading{align-items:flex-start;flex-direction:column;gap:10px;padding:16px;border-radius:16px;margin-bottom:9px}
+ .heading h1{font-size:23px}
+ .heading p{font-size:10px}
+ .tenant-select{width:100%;min-width:0;padding:9px}
+ .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:9px}
+ .stat{padding:10px 8px;border-radius:11px}
+ .stat span{font-size:9px;line-height:1.2}
+ .stat strong{font-size:clamp(16px,4.5vw,21px)}
+ .stat small{font-size:8px;line-height:1.2}
+ .studio-shortcuts{position:sticky;top:0;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:6px;margin-bottom:9px;border-radius:12px}
+ .studio-shortcuts a{min-height:58px;flex-direction:column;justify-content:center;gap:3px;padding:5px 2px;font-size:9px}
+ .studio-shortcut-icon{width:27px;height:27px;flex-basis:27px;font-size:15px}
+ #clientsPanel,#projectsPanel,#financePanel,#teamPanel{padding:10px;margin-bottom:9px;border-radius:13px}
+ #clientsPanel>.panel-head,#projectsPanel>.panel-head,#financePanel>.panel-head,#teamPanel>.panel-head{padding-bottom:8px;margin-bottom:7px}
+ #clientsPanel>.panel-head h2,#projectsPanel>.panel-head h2,#financePanel>.panel-head h2,#teamPanel>.panel-head h2{font-size:14px}
+ #clientsPanel>.panel-head h2:before,#projectsPanel>.panel-head h2:before,#financePanel>.panel-head h2:before,#teamPanel>.panel-head h2:before{height:15px;width:4px;margin-right:6px}
+ #clientsPanel>.panel-head .btn,#projectsPanel>.panel-head .btn,#financePanel>.panel-head .btn,#teamPanel>.panel-head .btn{padding:7px 8px;font-size:10px}
+ #clientsPanel>.sub,#projectsPanel>.sub,#financePanel>.sub,#teamPanel>.sub{font-size:9px;margin-bottom:7px}
+ #clientsPanel .toolbar,#projectsPanel .toolbar{display:grid;grid-template-columns:1fr;gap:6px}
+ #clientsPanel .toolbar .field,#projectsPanel .toolbar .field{min-width:0;width:100%;font-size:10px}
+}
+@media(max-width:360px){
+ .stats{gap:4px}.stat{padding:8px 5px}.stat strong{font-size:15px}
+ .studio-shortcuts a{font-size:8px}
+}
+
 </style>
 </head>
 <body>
