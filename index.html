@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="google-site-verification" content="zL9aMWQ12Tc2ZI5SMTeTmsvKeqWZF6vcbccNDvzx054" />
 <meta name="theme-color" content="#160433">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/app-icon.svg">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Al-Felah">
 <meta name="description" content="Al-Felah Digital Studio designs and builds websites, web and mobile apps, AI automation, and business management systems for organizations and businesses.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://al-felah-studio-website-production.up.railway.app/">
@@ -157,10 +162,13 @@ th,td{border-bottom-color:#E9DDF3}
 .process-plus{border-color:#D8B4FE;color:#6B21A8}
 @media(max-width:800px){.links{background:#FFFEFF;border-color:#E9DDF3;box-shadow:0 14px 28px #16043318}}
 
+
+.install-app{cursor:pointer;border:0;font:inherit;font-weight:750;padding:13px 17px;border-radius:9px;white-space:nowrap}.install-app[hidden]{display:none!important}
+@media(max-width:800px){.install-app{padding:10px 11px;font-size:12px}}
 </style>
 </head>
 <body>
-<header><div class="wrap nav"><a class="brand" href="#top"><span class="mark">F</span><span>AL-FELAH<small>DIGITAL STUDIO</small></span></a><select id="language-select" class="language-select" aria-label="Choose language"><option value="en">English</option><option value="am">አማርኛ</option><option value="ar">العربية</option></select><nav class="links" id="site-links"><a href="/business-demo.html">Live Demo</a><a href="/auth.html">Sign in</a><a href="#services">Services</a><a href="#solutions">Solutions</a><a href="#industries">Industries</a><a href="#about">About</a><a href="#process">Our Process</a><a href="#faq">FAQ</a><a href="#contact">Contact</a></nav><button class="menu-toggle" id="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="site-links">☰</button><a class="btn" href="/business-demo.html">Try Demo</a></div></header>
+<header><div class="wrap nav"><a class="brand" href="#top"><span class="mark">F</span><span>AL-FELAH<small>DIGITAL STUDIO</small></span></a><select id="language-select" class="language-select" aria-label="Choose language"><option value="en">English</option><option value="am">አማርኛ</option><option value="ar">العربية</option></select><nav class="links" id="site-links"><a href="/business-demo.html">Live Demo</a><a href="/auth.html">Sign in</a><a href="#services">Services</a><a href="#solutions">Solutions</a><a href="#industries">Industries</a><a href="#about">About</a><a href="#process">Our Process</a><a href="#faq">FAQ</a><a href="#contact">Contact</a></nav><button class="menu-toggle" id="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="site-links">☰</button><button class="btn install-app" id="install-app" type="button">Install App</button><a class="btn" href="/business-demo.html">Try Demo</a></div></header>
 <main id="top">
 <section class="hero"><div class="wrap hero-grid"><div><div class="eyebrow">Digital solutions for a changing world</div><h1>Your Ideas.<br><span>Our Digital Solutions.</span></h1><p>We turn business challenges and bold ideas into practical digital products — from websites and mobile apps to AI-powered automation and management systems.</p><div class="actions"><a class="btn light" href="#services">Explore Our Services</a><a class="btn" style="background:var(--gold);border-color:var(--gold);color:#160433" href="#contact">Let's Work Together</a></div></div><aside class="hero-card"><div class="symbol">✳</div><h3>Build smarter. Work better. Grow further.</h3><p>One digital partner for the tools, systems, and technology that move your organization forward.</p><div class="mini-grid"><div class="mini"><b>01</b><span>Understand</span></div><div class="mini"><b>02</b><span>Build</span></div><div class="mini"><b>03</b><span>Improve</span></div><div class="mini"><b>∞</b><span>Grow</span></div></div></aside></div></section>
 <section class="section services" id="services"><div class="wrap"><div class="section-head"><div class="eyebrow">What we do</div><h2>Technology that works for your business.</h2><p>From a first online presence to connected business operations, we design and build digital solutions around real needs.</p></div><div class="cards">
@@ -244,4 +252,10 @@ let preferred="en";try{preferred=new URLSearchParams(location.search).get("lang"
 langSelect.value=preferred;
 langSelect.addEventListener("change",()=>translateWholePage(langSelect.value));
 translateWholePage(preferred);
-</script></body></html>
+</script>
+<script>
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(error=>console.warn("App offline support unavailable",error)))}
+let deferredInstallPrompt=null;const installButton=document.getElementById("install-app");if(installButton){window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();deferredInstallPrompt=event;installButton.hidden=false});window.addEventListener("appinstalled",()=>{installButton.hidden=true;deferredInstallPrompt=null});installButton.addEventListener("click",async()=>{if(deferredInstallPrompt){deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null}else{alert("To install Al-Felah: open the browser menu (⋮), then choose Install app or Add to Home screen.")}})}
+
+</script>
+</body></html>
