@@ -2,7 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#092F2B"><meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#092F2B">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/app-icon.svg">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Al-Felah"><meta name="robots" content="noindex,nofollow">
 <title>Sign in | Al-Felah Digital Studio</title>
 <style>
 :root{--deep:#073B37;--green:#104C49;--gold:#D4AF37;--mint:#E6F7F1;--ink:#172A22;--muted:#64766C;--line:#E1EBE5}
@@ -176,5 +181,10 @@ async function showSession(user){
 }
 $("signOut").addEventListener("click",async()=>{try{await auth.signOut();$("sessionArea").classList.add("hidden");$("authArea").classList.remove("hidden");setMode("login");say("You have signed out.")}catch(err){say(err?.message||"Could not sign out.",true)}});
 try{const result=await auth.getSession();if(result?.data?.session)await showSession(result.data.user)}catch(err){say("Authentication service is temporarily unavailable. Please refresh and try again.",true)}
+</script>
+
+<script>
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(error=>console.warn("App offline support unavailable",error)))}
+
 </script>
 </body></html>
