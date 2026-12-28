@@ -2,7 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#160433"><meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#160433">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/app-icon.svg">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Al-Felah"><meta name="robots" content="noindex,nofollow">
 <title>Studio Dashboard | Al-Felah Digital Studio</title>
 <style>
 :root{--deep:#082848;--green:#0B4778;--gold:#D5A65A;--mint:#EAF3FA;--ink:#172B3D;--muted:#64788B;--line:#DCE6EF;--bg:#F4F7FA;--red:#A12E2E}
@@ -767,5 +772,10 @@ $("tenantSelect").addEventListener("change",async()=>{tenantId=$("tenantSelect")
 $("signOut").addEventListener("click",async()=>{await auth.signOut();location.replace("/auth.html")});
 async function start(){try{const session=await auth.getSession();if(!session?.data?.session){location.replace("/auth.html");return}token=await getToken();const profile=await fetch(API+"/auth/me",{headers:{Authorization:"Bearer "+token},cache:"no-store"});const data=await profile.json();if(!profile.ok)throw new Error(data?.error||"Could not load your Studio profile.");memberships=data.memberships||[];if(!memberships.length){showNotice("Your account is verified, but no workspace membership is assigned yet. Ask the workspace owner to add you.");$("newClient").classList.add("hidden");$("clientRows").innerHTML='<tr><td colspan="7" class="empty">No workspace access.</td></tr>';return}for(const m of memberships){const option=document.createElement("option");option.value=m.tenantId;option.textContent=m.tenantName+" · "+m.role;$("tenantSelect").append(option)}tenantId=memberships[0].tenantId;actorRole=memberships[0].role;canWrite=["owner","admin","manager"].includes(actorRole);canManageMembers=["owner","admin"].includes(actorRole);canReadFinance=["owner","admin","manager","finance","viewer"].includes(actorRole);canWriteFinance=["owner","admin","finance"].includes(actorRole);$("newClient").classList.toggle("hidden",!canWrite);$("teamPanel").classList.toggle("hidden",!canManageMembers);$("memberRole").querySelector(".owner-only").hidden=actorRole!=="owner";$("financePanel").classList.toggle("hidden",!canReadFinance);await loadClients();await loadProjects();if(canManageMembers)await loadMembers();await loadFinance()}catch(error){showNotice(error.message||"Could not load the Studio workspace.");$("clientRows").innerHTML='<tr><td colspan="7" class="empty">Workspace unavailable.</td></tr>'}}
 start();
+</script>
+
+<script>
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(error=>console.warn("App offline support unavailable",error)))}
+
 </script>
 </body></html>
