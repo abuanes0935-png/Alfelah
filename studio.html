@@ -359,6 +359,15 @@ a{color:#6B21A8}
 .heading{margin-top:18px!important}
 @media(max-width:700px){.section-icon{width:29px;height:29px;margin-right:7px;font-size:15px}.heading{margin-top:14px!important}}
 
+
+/* One unified workspace module container */
+.workspace-module-group{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0 22px;padding:14px;border:1px solid rgba(192,132,252,.55);border-radius:22px;background:linear-gradient(145deg,#F5EFFF 0%,#EDE3FA 48%,#F9F5FF 100%);box-shadow:0 12px 30px rgba(76,29,149,.10)}
+.workspace-module-group>#clientsPanel,.workspace-module-group>#projectsPanel,.workspace-module-group>#financePanel,.workspace-module-group>#teamPanel{margin:0!important;min-width:0;border:1px solid rgba(180,145,210,.35);background:rgba(255,255,255,.94);box-shadow:0 4px 14px rgba(48,16,80,.06)}
+.workspace-module-group>#financePanel{grid-column:1/-1}
+.workspace-module-group>#teamPanel{grid-column:1/-1}
+.workspace-module-group .panel-head{margin:0}
+@media(max-width:700px){.workspace-module-group{grid-template-columns:1fr;gap:9px;padding:10px;border-radius:18px;margin:14px 0 18px}.workspace-module-group>#financePanel,.workspace-module-group>#teamPanel{grid-column:auto}.workspace-module-group>#clientsPanel,.workspace-module-group>#projectsPanel,.workspace-module-group>#financePanel,.workspace-module-group>#teamPanel{padding:11px!important}}
+
 </style>
 </head>
 <body>
@@ -370,6 +379,7 @@ a{color:#6B21A8}
     <div class="stat"><span>Industries</span><strong id="industryCount">—</strong><small>Represented in your client list</small></div>
   </section>
   <div id="notice" class="notice hidden" role="status"></div>
+  <div class="workspace-module-group" aria-label="Workspace modules">
   <section class="panel" id="clientsPanel">
     <div class="panel-head"><h2><span class="section-icon">♙</span>Client Management</h2><button id="toggleClientContent" class="btn alt" type="button" aria-expanded="false">View clients ＋</button></div>
     <div id="clientContent" hidden>
@@ -445,6 +455,22 @@ a{color:#6B21A8}
       </section>
     </div>
   </section>
+  <section id="teamPanel" class="panel hidden">
+    <div class="panel-head"><h2><span class="section-icon">♧</span>Team Access</h2><button id="toggleTeamContent" class="btn alt" type="button" aria-expanded="false">Manage team ＋</button></div>
+    <div id="teamContent" hidden>
+    <div style="display:flex;justify-content:flex-end;margin:0 0 8px"><button id="refreshMembers" class="btn alt" type="button">Refresh</button></div>
+    <p class="sub">Add an existing verified Al-Felah account to this workspace and manage its role. New members must create an account and verify their email before you can assign access.</p>
+    <form id="memberForm" class="member-form">
+      <div class="form-row"><label for="memberEmail">Member email address</label><input id="memberEmail" class="field" type="email" required maxlength="254" placeholder="name@example.com"></div>
+      <div class="form-row"><label for="memberRole">Workspace role</label><select id="memberRole" class="field"><option value="staff">Staff</option><option value="manager">Manager</option><option value="finance">Finance</option><option value="viewer">Viewer</option><option value="admin" class="owner-only">Admin</option></select></div>
+      <div class="form-row"><label>&nbsp;</label><button id="addMember" class="btn" type="submit">Add member</button></div>
+    </form>
+    <div id="memberFormMessage" class="message" role="status"></div>
+    <div class="table-wrap"><table><thead><tr><th>Member</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead><tbody id="memberRows"><tr><td colspan="5" class="empty">Load team members…</td></tr></tbody></table></div>
+    <div id="memberListMessage" class="message" role="status"></div>
+    </div>
+  </section>
+  </div>
   <section id="projectDetails" class="panel hidden" aria-live="polite"><div class="panel-head"><h2 id="projectDetailTitle">Project details</h2><button id="closeProjectDetails" class="btn alt" type="button">Close details</button></div><div class="form-grid"><div class="form-row"><label>Client</label><div id="projectDetailClient" class="field"></div></div><div class="form-row"><label>Service</label><div id="projectDetailService" class="field"></div></div><div class="form-row"><label>Stage</label><div id="projectDetailStage" class="field"></div></div><div class="form-row"><label>Agreed budget</label><div id="projectDetailBudget" class="field"></div></div><div class="form-row"><label>Paid</label><div id="projectDetailPaid" class="field"></div></div><div class="form-row"><label>Remaining balance</label><div id="projectDetailBalance" class="field"></div></div><div class="form-row"><label>Target delivery</label><div id="projectDetailDue" class="field"></div></div><div class="form-row"><label>Last updated</label><div id="projectDetailUpdated" class="field"></div></div><div class="form-row full"><label>Scope / delivery notes</label><div id="projectDetailDescription" class="field" style="white-space:pre-wrap;min-height:72px"></div></div></div></section>
   <section id="projectEditor" class="panel hidden">
     <div class="panel-head"><h2 id="projectEditorTitle">Add project</h2><button id="closeProjectEditor" class="btn alt" type="button">Close</button></div>
@@ -475,21 +501,6 @@ a{color:#6B21A8}
       <div class="form-row"><label>Last updated</label><div id="detailUpdated" class="field"></div></div>
       <div class="form-row full"><label>Internal notes</label><div id="detailNotes" class="field" style="white-space:pre-wrap;min-height:72px"></div></div>
     </div>
-    </div>
-  </section>
-  <section id="teamPanel" class="panel hidden">
-    <div class="panel-head"><h2><span class="section-icon">♧</span>Team Access</h2><button id="toggleTeamContent" class="btn alt" type="button" aria-expanded="false">Manage team ＋</button></div>
-    <div id="teamContent" hidden>
-    <div style="display:flex;justify-content:flex-end;margin:0 0 8px"><button id="refreshMembers" class="btn alt" type="button">Refresh</button></div>
-    <p class="sub">Add an existing verified Al-Felah account to this workspace and manage its role. New members must create an account and verify their email before you can assign access.</p>
-    <form id="memberForm" class="member-form">
-      <div class="form-row"><label for="memberEmail">Member email address</label><input id="memberEmail" class="field" type="email" required maxlength="254" placeholder="name@example.com"></div>
-      <div class="form-row"><label for="memberRole">Workspace role</label><select id="memberRole" class="field"><option value="staff">Staff</option><option value="manager">Manager</option><option value="finance">Finance</option><option value="viewer">Viewer</option><option value="admin" class="owner-only">Admin</option></select></div>
-      <div class="form-row"><label>&nbsp;</label><button id="addMember" class="btn" type="submit">Add member</button></div>
-    </form>
-    <div id="memberFormMessage" class="message" role="status"></div>
-    <div class="table-wrap"><table><thead><tr><th>Member</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead><tbody id="memberRows"><tr><td colspan="5" class="empty">Load team members…</td></tr></tbody></table></div>
-    <div id="memberListMessage" class="message" role="status"></div>
     </div>
   </section>
   <section id="editor" class="panel hidden">
