@@ -357,8 +357,6 @@ a{color:#6B21A8}
 <body>
 <header class="top"><div class="brand">AL-FELAH <small>DIGITAL STUDIO</small></div><div class="top-actions"><a href="/">Public website</a><button id="signOut" type="button">Sign out</button></div></header>
 <main class="shell">
-  <section class="heading"><div><div class="eyebrow">Private workspace</div><h1>Studio Dashboard</h1><p>Manage client relationships and keep your project pipeline organized.</p></div><select id="tenantSelect" class="tenant-select" aria-label="Workspace"></select></section>
-  <div id="notice" class="notice hidden" role="status"></div>
   <section class="stats" aria-label="Client summary">
     <div class="stat"><span>Total clients</span><strong id="totalClients">—</strong><small>Visible in this workspace</small></div>
     <div class="stat"><span>Active clients</span><strong id="activeClients">—</strong><small>Current relationships</small></div>
@@ -370,6 +368,8 @@ a{color:#6B21A8}
     <a href="#financePanel"><span class="studio-shortcut-icon">↗</span><span>Finance</span></a>
     <a href="#teamPanel"><span class="studio-shortcut-icon">♧</span><span>Team access</span></a>
   </nav>
+  <section class="heading"><div><div class="eyebrow">Private workspace</div><h1>Studio Dashboard</h1><p>Manage client relationships and keep your project pipeline organized.</p></div><select id="tenantSelect" class="tenant-select" aria-label="Workspace"></select></section>
+  <div id="notice" class="notice hidden" role="status"></div>
   <section class="panel" id="clientsPanel">
     <div class="panel-head"><h2>Client Management</h2><button id="toggleClientContent" class="btn alt" type="button" aria-expanded="false">View clients ＋</button></div>
     <div id="clientContent" hidden>
